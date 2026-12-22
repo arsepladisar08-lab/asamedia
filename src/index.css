@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Host Grotesk', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+  }
+
+  body {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1D63B8;
+    outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline-color: #38BDF8;
+  }
+}
+
+.dot::after {
+  content: ".";
+  color: #1D63B8;
+}
+
+.dark .dot::after,
+.dark-panel .dot::after {
+  color: #38BDF8;
+}
+
+.dot-cyan::after {
+  content: ".";
+  color: #38BDF8;
+}
+
+.btn-asa {
+  position: relative;
+  overflow: hidden;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+.btn-asa .arr {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-asa:hover .arr {
+  transform: rotate(45deg);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

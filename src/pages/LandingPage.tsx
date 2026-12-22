@@ -1,0 +1,1376 @@
+import React, { useEffect, useState } from 'react';
+import Lenis from 'lenis';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  Code2,
+  Film,
+  Instagram,
+  Layers,
+  Loader2,
+  Menu,
+  MessageCircle,
+  Moon,
+  Palette,
+  Send,
+  Sparkles,
+  Sun,
+  X
+} from 'lucide-react';
+import { useTheme } from '../contexts/ThemeContext';
+import { useToast } from '../contexts/ToastContext';
+import {
+  driveImageFallbackUrl,
+  driveImageUrl,
+  PLACEHOLDER_STOCK_MEDIA,
+  SVG_FALLBACK_IMAGE
+} from '../lib/driveImage';
+import { gasRequest } from '../lib/gasClient';
+import {
+  SERVICE_PILLAR_LABELS,
+  WHATSAPP_ADMIN,
+  type PortfolioItem,
+  type ServicePillar
+} from '../types/contract';
+
+interface LandingPageProps {
+  onNavigate: (path: string) => void;
+}
+
+const SERVICE_ACCORDION = [
+  {
+    id: 'sosmed',
+    pillar: 'KELOLA_SOSMED_KONTEN' as ServicePillar,
+    code: '01',
+    title: 'Kelola Media Sosial & Perencanaan Konten',
+    summary: 'Kalender editorial bulanan, desain feed/carousel & story konsisten, copywriting caption hangat, hingga evaluasi performa rutin.'
+  },
+  {
+    id: 'branding',
+    pillar: 'BRANDING_DESAIN' as ServicePillar,
+    code: '02',
+    title: 'Desain Logo + Filosofi, Brand Kit & Stationery',
+    summary: 'Identitas visual dari nol atau rebranding: logo bermakna, panduan warna & tipografi, kartu nama, kop surat, hingga template promosi.'
+  },
+  {
+    id: 'video',
+    pillar: 'KELOLA_SOSMED_KONTEN' as ServicePillar,
+    code: '03',
+    title: 'Shooting Konten & Editing Video Pendek (Reels / TikTok)',
+    summary: 'Produksi video produk, profil usaha, atau suasana operasional—mulai dari skrip ringkas, pengambilan gambar, hingga editing rapi siap tayang.'
+  },
+  {
+    id: 'webapp',
+    pillar: 'WEB_APP_DIGITAL_SETUP' as ServicePillar,
+    code: '04',
+    title: 'Website Profil, Landing Page & WebApp Bisnis (Kolaborasi GASLY)',
+    summary: 'Halaman penawaran high-conversion (AIDA+PAS), profil usaha, atau aplikasi kerja internal berbasis Google Sheets & Apps Script.'
+  },
+  {
+    id: 'setup',
+    pillar: 'WEB_APP_DIGITAL_SETUP' as ServicePillar,
+    code: '05',
+    title: 'Setup Live Commerce, Setup Lynk.id & Kanal Digital Lainnya',
+    summary: 'Penataan halaman katalog Lynk.id / bio link rapi, desain banner promo, hingga setup alur & visual siaran Live UMKM.'
+  }
+];
+
+const PRICING_PLANS = {
+  RETAINER: [
+    {
+      name: 'Paket Tumbuh',
+      subtitle: 'Kelola Sosmed Starter',
+      price: 'Mulai Rp 1,5 jt',
+      unit: '/ bulan',
+      pillar: 'KELOLA_SOSMED_KONTEN' as ServicePillar,
+      highlight: false,
+      features: [
+        'Perencanaan kalender konten bulanan',
+        'Desain feed / carousel & story rutin',
+        'Copywriting caption & riset hashtag',
+        'Laporan ringkas performa bulanan'
+      ]
+    },
+    {
+      name: 'Paket Eksis (Sosmed + Video)',
+      subtitle: 'Rekomendasi UMKM Berkembang',
+      price: 'Mulai Rp 3,2 jt',
+      unit: '/ bulan',
+      pillar: 'KELOLA_SOSMED_KONTEN' as ServicePillar,
+      highlight: true,
+      features: [
+        'Semua cakupan Paket Tumbuh',
+        'Sesi shooting konten & editing Reels/TikTok',
+        'Penjadwalan tayang terkelola penuh',
+        'Evaluasi performa & revisi terukur'
+      ]
+    },
+    {
+      name: 'Paket Partner Penuh',
+      subtitle: 'All-in Creative & Digital',
+      price: 'Custom',
+      unit: 'sesuai scope',
+      pillar: 'BUNDLING' as ServicePillar,
+      highlight: false,
+      features: [
+        'Manajemen multi-kanal & produksi video intensif',
+        'Dukungan desain promo & kampanye berkala',
+        'Sinkronisasi Landing Page / Lynk.id / Setup Live',
+        'Prioritas koordinasi langsung bersama tim Asa'
+      ]
+    }
+  ],
+  PROJECT: [
+    {
+      name: 'Setup Digital Cepat',
+      subtitle: 'Lynk.id / Bio Link / Setup Live',
+      price: 'Mulai Rp 500 rb',
+      unit: '/ proyek',
+      pillar: 'WEB_APP_DIGITAL_SETUP' as ServicePillar,
+      highlight: false,
+      features: [
+        'Penataan halaman Lynk.id atau bio link rapi',
+        'Desain banner & katalog produk siap klik',
+        'Atau setup alur visual siaran Live UMKM',
+        'Panduan pemakaian singkat setelah selesai'
+      ]
+    },
+    {
+      name: 'Brand Identity & Brand Kit',
+      subtitle: 'Wajah Usaha yang Mudah Dikenali',
+      price: 'Mulai Rp 1,5 jt',
+      unit: '/ proyek',
+      pillar: 'BRANDING_DESAIN' as ServicePillar,
+      highlight: true,
+      features: [
+        'Desain logo utama + filosofi brand',
+        'Panduan palet warna & tipografi',
+        'Aset profil sosmed & stationery dasar',
+        'File master siap cetak & siap pakai digital'
+      ]
+    },
+    {
+      name: 'Website, Landing Page & WebApp',
+      subtitle: 'Kolaborasi GASLY',
+      price: 'Mulai Rp 2,5 jt',
+      unit: '/ proyek',
+      pillar: 'WEB_APP_DIGITAL_SETUP' as ServicePillar,
+      highlight: false,
+      features: [
+        'Landing Page AIDA+PAS mobile-first',
+        'Atau WebApp manajemen operasional Google Sheets',
+        'Terhubung tombol WhatsApp & form prospek',
+        'Bantuan deploy hingga siap online'
+      ]
+    }
+  ]
+};
+
+const FAQ_ITEMS = [
+  {
+    q: 'Apakah harga paket di atas bersifat mengikat?',
+    a: 'Tidak. Nominal di atas adalah estimasi awal agar kamu punya gambaran sejak awal. Saat konsultasi gratis, ruang lingkup dan budget bisa disesuaikan dengan tahap usaha saat ini.'
+  },
+  {
+    q: 'Usaha saya baru merintis dan belum punya logo atau foto produk, bisa dibantu?',
+    a: 'Bisa banget. Kami sering memulai dari tahap paling dasar—merapikan identitas logo dan brand kit dulu, baru bertahap ke konten sosmed, video, atau halaman penawaran.'
+  },
+  {
+    q: 'Bagaimana alur revisi selama pengerjaan berlangsung?',
+    a: 'Setiap tugas dicatat rapi dalam 5 tahap (Brief, Produksi, Review, Revisi, Selesai). Kamu bisa memberi masukan terarah di tahap Review tanpa pesan tercecer di chat.'
+  },
+  {
+    q: 'Apa maksud layanan Website & WebApp Kolaborasi GASLY?',
+    a: 'Selain desain dan konten, Asa Media berkolaborasi dengan ekosistem GASLY untuk membangun website profil, landing page, maupun WebApp operasional (kasir, stok, booking, manajemen tugas) yang terhubung ke Google Sheets.'
+  },
+  {
+    q: 'Apakah bisa order satuan seperti Setup Lynk.id atau Editing Video saja?',
+    a: 'Tentu bisa. Pilih mode Proyek Satuan atau langsung kirim topik lewat chip WhatsApp di bawah agar kami bantu hitung kebutuhan paling efisien.'
+  }
+];
+
+const QUICK_WA_CHIPS = [
+  { label: 'Tanya Kelola Sosmed', text: 'Halo Asa Media, saya ingin diskusi soal layanan Kelola Media Sosial untuk usaha saya.' },
+  { label: 'Buat Logo & Brand Kit', text: 'Halo Asa Media, saya tertarik membuat Desain Logo + Filosofi & Brand Kit.' },
+  { label: 'Shooting & Editing Video', text: 'Halo Asa Media, saya butuh bantuan shooting konten & editing video untuk promosi.' },
+  { label: 'Website / WebApp GASLY', text: 'Halo Asa Media, saya ingin konsultasi pembuatan Website / Landing Page / WebApp.' },
+  { label: 'Setup Lynk.id / Live', text: 'Halo Asa Media, saya ingin dibantu Setup Lynk.id / Setup Live UMKM.' }
+];
+
+export default function LandingPage({ onNavigate }: LandingPageProps) {
+  const { theme, toggleTheme } = useTheme();
+  const { pushToast } = useToast();
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
+  const [portfolioLoading, setPortfolioLoading] = useState(true);
+  const [selectedPortfolio, setSelectedPortfolio] = useState<PortfolioItem | null>(null);
+  const [openServiceId, setOpenServiceId] = useState<string>('sosmed');
+  const [billingMode, setBillingMode] = useState<'RETAINER' | 'PROJECT'>('RETAINER');
+  const [openFaqIdx, setOpenFaqIdx] = useState<number>(0);
+
+  // Consultation Form State
+  const [businessName, setBusinessName] = useState('');
+  const [contactName, setContactName] = useState('');
+  const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [instagramHandle, setInstagramHandle] = useState('');
+  const [serviceInterest, setServiceInterest] = useState<ServicePillar>('KELOLA_SOSMED_KONTEN');
+  const [painPoint, setPainPoint] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedOk, setSubmittedOk] = useState(false);
+
+  // Lenis Smooth Scroll — Hanya aktif di Landing Page `/` dengan guard prefers-reduced-motion
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const lenis = new Lenis({
+      duration: 1.1,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true
+    });
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
+
+  // Load Published Portfolio from GAS API
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      setPortfolioLoading(true);
+      const res = await gasRequest<{ items: PortfolioItem[] }>('portfolio.list', {});
+      if (active && res.status === 'success' && res.data?.items) {
+        setPortfolioItems(res.data.items);
+      }
+      if (active) setPortfolioLoading(false);
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function jumpToConsult(pillar: ServicePillar, prefillNote?: string) {
+    setServiceInterest(pillar);
+    if (prefillNote && !painPoint) {
+      setPainPoint(prefillNote);
+    }
+    const el = document.getElementById('kontak');
+    el?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  async function handleLeadSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
+    const res = await gasRequest('leads.create', {
+      business_name: businessName,
+      contact_name: contactName,
+      whatsapp_number: whatsappNumber,
+      instagram_handle: instagramHandle,
+      service_interest: serviceInterest,
+      pain_point: painPoint,
+      source: 'LANDING_PAGE'
+    });
+    setSubmitting(false);
+    if (res.status === 'success' && res.code === 'OK') {
+      setSubmittedOk(true);
+      pushToast('Permintaan konsultasi berhasil dikirim!', 'success');
+    } else {
+      pushToast(res.message || 'Gagal mengirim form. Silakan coba lagi.', 'error');
+    }
+  }
+
+  const featuredCase = portfolioItems[0] || null;
+  const waContinueUrl = `https://wa.me/${WHATSAPP_ADMIN}?text=${encodeURIComponent(
+    `Halo Asa Media Digital, saya ${contactName || 'calon klien'} dari ${businessName || 'usaha saya'}. Saya baru saja mengisi form konsultasi untuk layanan ${SERVICE_PILLAR_LABELS[serviceInterest]}.`
+  )}`;
+
+  return (
+    <div className="min-h-screen bg-light-base dark:bg-dark-base text-light-text-primary dark:text-dark-text-primary">
+      {/* 1. Floating Sticky Navbar */}
+      <header className="sticky top-0 z-30 px-3 sm:px-6 pt-3">
+        <div className="max-w-7xl mx-auto rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md px-4 sm:px-6 h-16 flex items-center justify-between gap-3 shadow-sm">
+          <a href="#hero" className="text-xl sm:text-2xl font-bold tracking-tight dot">
+            asa media
+          </a>
+
+          <nav aria-label="Navigasi Utama" className="hidden lg:flex items-center gap-6 text-sm font-medium text-light-text-secondary dark:text-dark-text-secondary">
+            <a href="#pilar" className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Layanan</a>
+            <a href="#portofolio" className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Portofolio</a>
+            <a href="#paket" className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Paket</a>
+            <a href="#alur" className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Alur</a>
+            <a href="#faq" className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">FAQ</a>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Ganti mode terang atau gelap"
+              className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full border border-light-border-subtle dark:border-dark-border-subtle hover:bg-light-interactive dark:hover:bg-dark-interactive"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('/app/login')}
+              className="hidden sm:inline-flex min-h-[40px] items-center px-3.5 rounded-full text-xs font-semibold border border-light-border-subtle dark:border-dark-border-subtle hover:bg-light-interactive dark:hover:bg-dark-interactive"
+            >
+              Portal Tim
+            </button>
+
+            <a
+              href="#kontak"
+              className="hidden sm:inline-flex btn-asa items-center gap-2 min-h-[42px] pl-4 pr-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold"
+            >
+              <span>Konsultasi Gratis</span>
+              <span className="arr w-8 h-8 rounded-full bg-white/20 dark:bg-black/15 inline-flex items-center justify-center">
+                <ArrowUpRight className="w-4 h-4" />
+              </span>
+            </a>
+
+            <button
+              type="button"
+              aria-label="Buka menu navigasi"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="lg:hidden min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full border border-light-border-subtle dark:border-dark-border-subtle"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="lg:hidden mt-2 max-w-7xl mx-auto rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-4 shadow-xl space-y-2">
+            {['#pilar:Layanan', '#portofolio:Portofolio', '#paket:Paket', '#alur:Alur Kerja', '#faq:FAQ', '#kontak:Kontak'].map((entry) => {
+              const [href, label] = entry.split(':');
+              return (
+                <a
+                  key={href}
+                  href={href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-light-interactive dark:hover:bg-dark-interactive"
+                >
+                  {label}
+                </a>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onNavigate('/app/login');
+              }}
+              className="w-full min-h-[42px] mt-2 rounded-full border border-light-border-subtle dark:border-dark-border-subtle text-sm font-semibold"
+            >
+              Masuk Portal Tim
+            </button>
+          </div>
+        )}
+      </header>
+
+      <main className="px-3 sm:px-6 space-y-12 sm:space-y-20 py-6 sm:py-10">
+        {/* 2. Framed 30px Hero (Attention) + Spotlight UNUSA KindDaycare */}
+        <section id="hero" className="max-w-7xl mx-auto">
+          <div className="rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft text-xs font-semibold">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Partner Kreatif UMKM &amp; Institusi · @asamediaa.id</span>
+              </div>
+
+              <h1 className="text-[42px] sm:text-6xl lg:text-[76px] font-bold leading-[0.98] tracking-[-0.05em] dot">
+                tumbuh rapi di era digital
+              </h1>
+
+              <p className="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary max-w-xl leading-relaxed">
+                Produk dan layananmu sudah bagus—saatnya tampilan digitalmu ikut bercerita. Kami membantu UMKM merapikan identitas brand, konten media sosial, video, hingga website dan WebApp tanpa membuatmu kewalahan.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <a
+                  href="#kontak"
+                  className="btn-asa inline-flex items-center gap-2.5 min-h-[48px] pl-6 pr-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold"
+                >
+                  <span>Mulai Cerita Bisnismu</span>
+                  <span className="arr w-9 h-9 rounded-full bg-white/20 dark:bg-black/15 inline-flex items-center justify-center">
+                    <ArrowUpRight className="w-4 h-4" />
+                  </span>
+                </a>
+                <a
+                  href="#portofolio"
+                  className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full border border-light-border-subtle dark:border-dark-border-subtle hover:bg-light-interactive dark:hover:bg-dark-interactive text-sm font-semibold"
+                >
+                  <span>Lihat Karya</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+
+            {/* Floating Spotlight Card (.person style) */}
+            <div className="lg:col-span-5">
+              <div className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base p-4 space-y-3.5 shadow-sm">
+                <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-light-panel-dark">
+                  <img
+                    src={
+                      featuredCase?.file_id
+                        ? driveImageUrl(featuredCase.file_id, 900)
+                        : PLACEHOLDER_STOCK_MEDIA.portfolioBranding
+                    }
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (featuredCase?.file_id && !img.dataset.triedFallback) {
+                        img.dataset.triedFallback = '1';
+                        img.src = driveImageFallbackUrl(featuredCase.file_id, 900);
+                      } else {
+                        img.src = SVG_FALLBACK_IMAGE;
+                      }
+                    }}
+                    alt="Studi Kasus UNUSA KindDaycare oleh Asa Media Digital"
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-panel-dark/85 text-white backdrop-blur-sm">
+                    {featuredCase?.file_id ? 'Studi Kasus Nyata' : 'Studi Kasus Pembuka · Visual Ilustrasi'}
+                  </span>
+                </div>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-mono text-light-primary dark:text-dark-primary font-semibold">
+                      UNUSA KindDaycare
+                    </p>
+                    <h2 className="text-base font-semibold mt-0.5">
+                      Logo + Filosofi, Stationery &amp; Feed Instagram
+                    </h2>
+                  </div>
+                  {featuredCase && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPortfolio(featuredCase)}
+                      aria-label="Lihat detail UNUSA KindDaycare"
+                      className="min-w-[40px] min-h-[40px] rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle inline-flex items-center justify-center hover:bg-light-interactive dark:hover:bg-dark-interactive shrink-0"
+                    >
+                      <ArrowUpRight className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Sticky 3-Folder Pillars (.folders) */}
+        <section id="pilar" className="max-w-7xl mx-auto space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+                3 Pilar Layanan Inti
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
+                Tiga map kerja yang saling melengkapi
+              </h2>
+            </div>
+            <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary max-w-md">
+              Pilih mulai dari satu kebutuhan dulu atau gabungkan ketiganya dalam satu alur kerja yang tenang.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[
+              {
+                num: '01',
+                icon: Palette,
+                pillar: 'BRANDING_DESAIN' as ServicePillar,
+                title: 'Brand Identity & Desain Kreatif',
+                desc: 'Membangun wajah usaha yang langsung dikenali dan memberi rasa percaya sejak pandangan pertama.',
+                items: ['Desain Logo + Filosofi', 'Brand Kit (Warna & Tipografi)', 'Stationery & Materi Promosi']
+              },
+              {
+                num: '02',
+                icon: Film,
+                pillar: 'KELOLA_SOSMED_KONTEN' as ServicePillar,
+                title: 'Kelola Sosmed & Produksi Konten',
+                desc: 'Hadir konsisten di Instagram & TikTok tanpa menyita waktu pemilik usaha mengurus operasional.',
+                items: ['Social Media Management', 'Kalender & Copywriting Konten', 'Shooting Konten & Editing Video']
+              },
+              {
+                num: '03',
+                icon: Code2,
+                pillar: 'WEB_APP_DIGITAL_SETUP' as ServicePillar,
+                title: 'Website, WebApp & Setup Digital',
+                badge: 'Kolaborasi GASLY',
+                desc: 'Rumah digital cepat, rapi, dan siap menerima pelanggan maupun membantu operasional harian tim.',
+                items: ['Landing Page AIDA+PAS & Website', 'WebApp Bisnis (Google Sheets)', 'Setup Lynk.id & Setup Live UMKM']
+              }
+            ].map((card) => {
+              const Icon = card.icon;
+              return (
+                <article
+                  key={card.num}
+                  className="rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-light-primary/60 dark:hover:border-dark-primary/60 transition-colors"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="w-11 h-11 rounded-2xl bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft inline-flex items-center justify-center">
+                        <Icon className="w-5 h-5" />
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {card.badge && (
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft">
+                            {card.badge}
+                          </span>
+                        )}
+                        <span className="font-mono text-xs text-light-text-secondary dark:text-dark-text-secondary">
+                          {card.num}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 className="text-xl font-bold tracking-tight">{card.title}</h3>
+                      <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary mt-2 leading-relaxed">
+                        {card.desc}
+                      </p>
+                    </div>
+
+                    <ul className="space-y-2 pt-2 border-t border-light-border-subtle dark:border-dark-border-subtle">
+                      {card.items.map((it) => (
+                        <li key={it} className="flex items-center gap-2 text-sm">
+                          <Check className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" />
+                          <span>{it}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => jumpToConsult(card.pillar, `Saya tertarik mendiskusikan layanan ${card.title}.`)}
+                    className="inline-flex items-center justify-between w-full min-h-[42px] px-4 rounded-full bg-light-interactive dark:bg-dark-interactive hover:bg-light-primary hover:text-white dark:hover:bg-dark-primary dark:hover:text-dark-on-primary text-sm font-semibold transition-colors"
+                  >
+                    <span>Diskusikan layanan ini</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 4. PAS Scroll-Reveal Manifesto (.about) */}
+        <section id="tentang" className="max-w-5xl mx-auto py-4 sm:py-8">
+          <div className="rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 sm:p-12 space-y-5">
+            <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+              Kenapa Asa Media Digital Hadir
+            </p>
+            <p className="text-2xl sm:text-4xl font-semibold leading-[1.22] tracking-tight">
+              Mengurus produk, stok, dan pelanggan saja sudah menyita seluruh energi—{' '}
+              <span className="text-light-text-secondary dark:text-dark-text-secondary">
+                apalagi harus memikirkan desain feed, jadwal shooting video, sampai halaman link bio yang rapi setiap minggu.
+              </span>
+            </p>
+            <p className="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary leading-relaxed max-w-3xl">
+              Asa Media Digital hadir bukan untuk menambah daftar tugasmu, melainkan menjadi partner kreatif yang bekerja dengan alur jelas—mulai dari obrolan santai, brief terstruktur, produksi tepat waktu, hingga evaluasi yang jujur.
+            </p>
+          </div>
+        </section>
+
+        {/* 5. Portfolio Showcase & Visual Collage (Live GAS portfolio.list + Labeled Placeholders) */}
+        <section id="portofolio" className="max-w-7xl mx-auto space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+                Portofolio &amp; Studi Kasus
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
+                Karya UMKM &amp; Institusi Terpilih
+              </h2>
+            </div>
+            <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary max-w-md">
+              Karya terbit dimuat otomatis dari Google Sheets; slot tambahan bertanda ilustrasi siap diganti saat proyek baru dipublikasikan.
+            </p>
+          </div>
+
+          {portfolioLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {[1, 2, 3].map((n) => (
+                <div
+                  key={n}
+                  className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-4 space-y-3 animate-pulse"
+                >
+                  <div className="aspect-[16/10] rounded-xl bg-light-interactive dark:bg-dark-interactive" />
+                  <div className="h-4 w-1/3 rounded bg-light-interactive dark:bg-dark-interactive" />
+                  <div className="h-5 w-3/4 rounded bg-light-interactive dark:bg-dark-interactive" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {portfolioItems.map((item) => (
+                <article
+                  key={item.id}
+                  className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface overflow-hidden flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="relative aspect-[16/10] bg-light-panel-dark overflow-hidden">
+                      <img
+                        src={
+                          item.file_id
+                            ? driveImageUrl(item.file_id, 800)
+                            : PLACEHOLDER_STOCK_MEDIA.portfolioBranding
+                        }
+                        onError={(e) => {
+                          const img = e.currentTarget;
+                          if (item.file_id && !img.dataset.triedFallback) {
+                            img.dataset.triedFallback = '1';
+                            img.src = driveImageFallbackUrl(item.file_id, 800);
+                          } else {
+                            img.src = SVG_FALLBACK_IMAGE;
+                          }
+                        }}
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                      />
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-surface/90 text-light-text-primary">
+                        {SERVICE_PILLAR_LABELS[item.category] || item.category}
+                      </span>
+                    </div>
+                    <div className="p-5 space-y-2">
+                      <p className="text-xs font-mono font-semibold text-light-primary dark:text-dark-primary">
+                        {item.client_name}
+                      </p>
+                      <h3 className="text-lg font-bold leading-snug">{item.title}</h3>
+                      <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary line-clamp-3">
+                        {item.summary}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="px-5 pb-5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPortfolio(item)}
+                      className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-semibold text-light-primary dark:text-dark-primary hover:underline"
+                    >
+                      <span>Lihat Detail Studi Kasus</span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+
+              {/* Labeled Free-Stock Placeholder Slots (Gate W-10) when < 3 published items */}
+              {portfolioItems.length < 3 && (
+                <>
+                  <article className="rounded-card border border-dashed border-light-border-subtle dark:border-dark-border-subtle bg-light-surface/70 dark:bg-dark-surface/70 overflow-hidden flex flex-col justify-between">
+                    <div>
+                      <div className="relative aspect-[16/10] bg-light-panel-dark overflow-hidden">
+                        <img
+                          src={PLACEHOLDER_STOCK_MEDIA.portfolioSosmed}
+                          alt="Ilustrasi Slot Karya Sosmed & Video"
+                          className="w-full h-full object-cover opacity-85"
+                        />
+                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-panel-dark/85 text-white">
+                          Placeholder · Ilustrasi Stok Gratis
+                        </span>
+                      </div>
+                      <div className="p-5 space-y-2">
+                        <p className="text-xs font-mono text-light-text-secondary dark:text-dark-text-secondary">
+                          Slot Karya Sosmed &amp; Video
+                        </p>
+                        <h3 className="text-lg font-bold leading-snug">
+                          Kampanye Konten &amp; Video UMKM
+                        </h3>
+                        <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
+                          Slot ini otomatis terisi saat admin menerbitkan karya shooting &amp; manajemen sosmed baru melalui Portal Tim.
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article className="rounded-card border border-dashed border-light-border-subtle dark:border-dark-border-subtle bg-light-surface/70 dark:bg-dark-surface/70 overflow-hidden flex flex-col justify-between">
+                    <div>
+                      <div className="relative aspect-[16/10] bg-light-panel-dark overflow-hidden">
+                        <img
+                          src={PLACEHOLDER_STOCK_MEDIA.portfolioWebApp}
+                          alt="Ilustrasi Slot Karya Website & WebApp GASLY"
+                          className="w-full h-full object-cover opacity-85"
+                        />
+                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-panel-dark/85 text-white">
+                          Placeholder · Ilustrasi Stok Gratis
+                        </span>
+                      </div>
+                      <div className="p-5 space-y-2">
+                        <p className="text-xs font-mono text-light-text-secondary dark:text-dark-text-secondary">
+                          Slot Karya Website &amp; WebApp (GASLY)
+                        </p>
+                        <h3 className="text-lg font-bold leading-snug">
+                          Landing Page &amp; Sistem Operasional UMKM
+                        </h3>
+                        <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
+                          Slot showcase untuk proyek website, landing page, setup Lynk.id, dan WebApp kolaborasi GASLY.
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                </>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* 6. Dark Navy Panel Services Accordion (.services) */}
+        <section className="max-w-7xl mx-auto">
+          <div className="dark-panel rounded-frame bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark p-6 sm:p-10 lg:p-14 space-y-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-mono uppercase tracking-wider text-dark-primary font-semibold">
+                  Detail Ruang Lingkup Jasa
+                </p>
+                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
+                  Semua layanan inti dalam satu tempat
+                </h2>
+              </div>
+              <p className="text-sm text-slate-300 max-w-md">
+                Klik tiap layanan untuk melihat ruang lingkupnya dan langsung jadwalkan diskusi tanpa komitmen awal.
+              </p>
+            </div>
+
+            <div className="divide-y divide-white/10 border-t border-b border-white/10">
+              {SERVICE_ACCORDION.map((srv) => {
+                const isOpen = openServiceId === srv.id;
+                return (
+                  <div key={srv.id} className="py-4">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenServiceId(isOpen ? '' : srv.id)}
+                      className="w-full min-h-[48px] flex items-center justify-between gap-4 text-left"
+                    >
+                      <div className="flex items-center gap-4">
+                        <span className="font-mono text-xs text-dark-primary">{srv.code}</span>
+                        <span className="text-lg sm:text-xl font-semibold">{srv.title}</span>
+                      </div>
+                      <ChevronDown className={`w-5 h-5 text-dark-primary transition-transform shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
+                    </button>
+                    {isOpen && (
+                      <div className="pt-3 pl-9 pr-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">{srv.summary}</p>
+                        <button
+                          type="button"
+                          onClick={() => jumpToConsult(srv.pillar, `Saya ingin bertanya lebih lanjut soal ${srv.title}.`)}
+                          className="min-h-[40px] px-4 rounded-full bg-dark-primary text-dark-on-primary text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
+                        >
+                          <span>Diskusikan Layanan Ini</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 7. Section Pricing / Estimasi Paket (2 Mode Toggle) */}
+        <section id="paket" className="max-w-7xl mx-auto space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+            <div>
+              <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+                Transparansi Estimasi Biaya
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
+                Estimasi Paket Layanan
+              </h2>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Mode paket layanan"
+              className="inline-flex p-1.5 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface self-start"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={billingMode === 'RETAINER'}
+                onClick={() => setBillingMode('RETAINER')}
+                className={`min-h-[40px] px-5 rounded-full text-sm font-semibold transition-colors ${
+                  billingMode === 'RETAINER'
+                    ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                    : 'text-light-text-secondary dark:text-dark-text-secondary'
+                }`}
+              >
+                Retainer Bulanan
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={billingMode === 'PROJECT'}
+                onClick={() => setBillingMode('PROJECT')}
+                className={`min-h-[40px] px-5 rounded-full text-sm font-semibold transition-colors ${
+                  billingMode === 'PROJECT'
+                    ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                    : 'text-light-text-secondary dark:text-dark-text-secondary'
+                }`}
+              >
+                Proyek Satuan
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {PRICING_PLANS[billingMode].map((plan) => (
+              <article
+                key={plan.name}
+                className={`rounded-frame p-6 sm:p-7 border flex flex-col justify-between gap-6 ${
+                  plan.highlight
+                    ? 'bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark border-light-panel-dark dark:border-dark-primary/40 shadow-xl'
+                    : 'bg-light-surface dark:bg-dark-surface border-light-border-subtle dark:border-dark-border-subtle'
+                }`}
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-xs font-semibold px-3 py-1 rounded-full ${
+                        plan.highlight
+                          ? 'bg-dark-primary/20 text-dark-primary'
+                          : 'bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft'
+                      }`}
+                    >
+                      {plan.subtitle}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-xl font-bold">{plan.name}</h3>
+                    <div className="mt-3 flex items-baseline gap-1.5 tabular-nums">
+                      <span className="text-3xl font-bold tracking-tight">{plan.price}</span>
+                      <span className={`text-xs ${plan.highlight ? 'text-slate-300' : 'text-light-text-secondary dark:text-dark-text-secondary'}`}>
+                        {plan.unit}
+                      </span>
+                    </div>
+                  </div>
+
+                  <ul className="space-y-2.5 pt-3 border-t border-current/10">
+                    {plan.features.map((f) => (
+                      <li key={f} className="flex items-start gap-2.5 text-sm">
+                        <Check
+                          className={`w-4 h-4 mt-0.5 shrink-0 ${
+                            plan.highlight ? 'text-dark-primary' : 'text-light-primary dark:text-dark-primary'
+                          }`}
+                        />
+                        <span className={plan.highlight ? 'text-slate-200' : ''}>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    jumpToConsult(
+                      plan.pillar,
+                      `Saya tertarik dengan ${plan.name} (${plan.price} ${plan.unit}). Mohon bantu diskusi penyesuaian ruang lingkupnya.`
+                    )
+                  }
+                  className={`btn-asa w-full min-h-[46px] px-5 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 ${
+                    plan.highlight
+                      ? 'bg-dark-primary text-dark-on-primary'
+                      : 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                  }`}
+                >
+                  <span>Pilih &amp; Konsultasikan</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+              </article>
+            ))}
+          </div>
+
+          <p className="text-xs text-center text-light-text-secondary dark:text-dark-text-secondary">
+            Catatan Transparansi: Seluruh nominal di atas adalah estimasi awal (fleksibel) dan dapat disesuaikan dengan kebutuhan serta skala UMKM saat konsultasi gratis.
+          </p>
+        </section>
+
+        {/* 8. 4-Step Process Timeline (.steps) */}
+        <section id="alur" className="max-w-7xl mx-auto space-y-6">
+          <div>
+            <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+              Cara Kami Bekerja
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
+              Empat langkah sederhana dari obrolan hingga tayang
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { no: '01', title: 'Ngobrol Santai', desc: 'Ceritakan kondisi usahamu lewat WhatsApp atau form. Tanpa istilah rumit, tanpa paksaan langsung deal.' },
+              { no: '02', title: 'Rencana & Brief', desc: 'Kami susun ruang lingkup, estimasi waktu, dan daftar deliverables agar ekspektasi jelas sejak awal.' },
+              { no: '03', title: 'Produksi & Review', desc: 'Tim mengerjakan desain, konten, video, atau WebApp dengan progres terpantau dan ruang revisi terarah.' },
+              { no: '04', title: 'Tayang Rapi & Evaluasi', desc: 'Aset siap pakai diserahkan rapi lewat Google Drive dan dievaluasi bersama untuk langkah berikutnya.' }
+            ].map((s) => (
+              <div
+                key={s.no}
+                className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 space-y-3"
+              >
+                <span className="font-mono text-sm font-bold text-light-primary dark:text-dark-primary">{s.no}</span>
+                <h3 className="text-lg font-bold">{s.title}</h3>
+                <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 9. Tim & Ruang Kerja (Placeholder Foto Stok Gratis Terlabel) */}
+        <section id="tim" className="max-w-7xl mx-auto space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+                Di Balik Asa Media Digital
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
+                Kolaborasi tim kreatif &amp; teknis
+              </h2>
+            </div>
+            <span className="text-xs px-3 py-1 rounded-full bg-light-interactive dark:bg-dark-interactive text-light-text-secondary dark:text-dark-text-secondary self-start">
+              Foto Ilustrasi Sementara — Siap Ganti Foto Tim Asli
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[
+              {
+                role: 'Brand & Creative Lead',
+                desc: 'Merumuskan arah visual, filosofi logo, dan konsistensi identitas usaha.',
+                img: PLACEHOLDER_STOCK_MEDIA.teamBrand
+              },
+              {
+                role: 'Social Media & Video Production',
+                desc: 'Mengelola kalender konten, sesi shooting produk, serta editing video pendek.',
+                img: PLACEHOLDER_STOCK_MEDIA.teamVideo
+              },
+              {
+                role: 'WebApp & Digital Setup (Partner GASLY)',
+                desc: 'Membangun landing page, website profil, WebApp operasional, dan setup Lynk.id.',
+                img: PLACEHOLDER_STOCK_MEDIA.teamWeb
+              }
+            ].map((member) => (
+              <div
+                key={member.role}
+                className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface overflow-hidden"
+              >
+                <div className="relative aspect-[16/10] bg-light-panel-dark">
+                  <img src={member.img} alt={member.role} className="w-full h-full object-cover" />
+                  <span className="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-black/70 text-white">
+                    Placeholder Foto Suasana
+                  </span>
+                </div>
+                <div className="p-5 space-y-1.5">
+                  <h3 className="text-base font-bold">{member.role}</h3>
+                  <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary">{member.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 10. Cerita Klien & Wawasan UMKM (Honest Slot — Zero Fake Quotes/Stars) */}
+        <section id="cerita" className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-5 rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 flex flex-col justify-between gap-5">
+            <div className="space-y-3">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft">
+                <Layers className="w-3.5 h-3.5" /> Sorotan Klien Pembuka
+              </span>
+              <h3 className="text-2xl font-bold">UNUSA KindDaycare</h3>
+              <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary leading-relaxed">
+                Cakupan nyata yang dikerjakan meliputi perancangan identitas logo &amp; filosofi, materi stationery cetak, serta sistem template konten Instagram yang hangat bagi orang tua.
+              </p>
+            </div>
+            <div className="rounded-xl border border-dashed border-light-border-subtle dark:border-dark-border-subtle p-4 text-xs text-light-text-secondary dark:text-dark-text-secondary">
+              [Slot Testimoni Resmi Klien — Menunggu kutipan tertulis langsung dari pihak UNUSA KindDaycare agar 100% autentik tanpa kutipan fiktif.]
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              { tag: 'Branding', title: 'Kenapa logo yang rapi membantu UMKM lebih cepat dipercaya?' },
+              { tag: 'Konten Video', title: 'Format video 30 detik yang cocok untuk promosi produk harian' },
+              { tag: 'Digital Setup', title: 'Memaksimalkan bio Instagram + Lynk.id + Landing Page AIDA' }
+            ].map((art) => (
+              <article
+                key={art.title}
+                className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-5 flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-2.5">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+                    Wawasan · {art.tag}
+                  </span>
+                  <h3 className="text-base font-bold leading-snug">{art.title}</h3>
+                </div>
+                <span className="text-xs text-light-text-secondary dark:text-dark-text-secondary">
+                  Catatan Edukasi UMKM · Asa Media
+                </span>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* 11. Sticky-Left FAQ Accordion (.faq) */}
+        <section id="faq" className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-3">
+            <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+              FAQ
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight dot">
+              Pertanyaan yang sering ditanyakan
+            </h2>
+            <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
+              Masih ada hal spesifik yang ingin ditanyakan? Langsung pilih topik WhatsApp di bawah.
+            </p>
+          </div>
+
+          <div className="lg:col-span-8 space-y-3">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = openFaqIdx === idx;
+              return (
+                <div
+                  key={item.q}
+                  className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-5 py-4"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                    className="w-full min-h-[42px] flex items-center justify-between gap-4 text-left font-semibold text-base"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown className={`w-5 h-5 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {isOpen && (
+                    <p className="pt-3 text-sm text-light-text-secondary dark:text-dark-text-secondary leading-relaxed border-t border-light-border-subtle dark:border-dark-border-subtle mt-3">
+                      {item.a}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 12. Contact Panel + Quick-Topic WA Chips & Consultation Form */}
+        <section id="kontak" className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Left Dark Panel with Quick-Topic WhatsApp Chips */}
+            <div className="lg:col-span-5 dark-panel rounded-frame bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark p-7 sm:p-9 flex flex-col justify-between gap-8">
+              <div className="space-y-4">
+                <p className="text-xs font-mono uppercase tracking-wider text-dark-primary font-semibold">
+                  Mulai dari Obrolan Santai
+                </p>
+                <h2 className="text-3xl font-bold tracking-tight dot">
+                  Ceritakan kebutuhan bisnismu sekarang
+                </h2>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  Belum yakin harus mulai dari mana? Klik salah satu topik di bawah untuk langsung menyapa tim Asa Media Digital lewat WhatsApp.
+                </p>
+
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {QUICK_WA_CHIPS.map((chip) => (
+                    <a
+                      key={chip.label}
+                      href={`https://wa.me/${WHATSAPP_ADMIN}?text=${encodeURIComponent(chip.text)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="min-h-[40px] px-3.5 py-2 rounded-full border border-white/15 bg-white/5 hover:bg-dark-primary hover:text-dark-on-primary text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>{chip.label}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-5 border-t border-white/10 space-y-2 text-xs text-slate-300">
+                <p className="font-mono text-dark-primary">WhatsApp: +62 858-6502-7189</p>
+                <a
+                  href="https://www.instagram.com/asamediaa.id"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-white"
+                >
+                  <Instagram className="w-4 h-4" /> @asamediaa.id
+                </a>
+              </div>
+            </div>
+
+            {/* Right Consultation Form (GAS leads.create) */}
+            <div className="lg:col-span-7 rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 sm:p-9">
+              {submittedOk ? (
+                <div className="h-full flex flex-col items-center justify-center text-center py-8 space-y-4">
+                  <div className="w-14 h-14 rounded-full bg-status-deal text-on-status-deal flex items-center justify-center">
+                    <Check className="w-7 h-7" />
+                  </div>
+                  <h3 className="text-2xl font-bold">Terima kasih, {contactName}!</h3>
+                  <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary max-w-md">
+                    Detail kebutuhan <strong>{businessName}</strong> sudah masuk ke sistem Asa Media Digital. Kamu juga bisa langsung lanjut ngobrol di WhatsApp sekarang.
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-3 pt-2">
+                    <a
+                      href={waContinueUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn-asa min-h-[46px] px-6 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold inline-flex items-center gap-2"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      <span>Lanjut Chat WhatsApp</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubmittedOk(false);
+                        setBusinessName('');
+                        setContactName('');
+                        setWhatsappNumber('');
+                        setInstagramHandle('');
+                        setPainPoint('');
+                      }}
+                      className="min-h-[46px] px-5 rounded-full border border-light-border-subtle dark:border-dark-border-subtle text-sm font-semibold"
+                    >
+                      Kirim Form Lain
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleLeadSubmit} className="space-y-4">
+                  <h3 className="text-xl font-bold">Form Konsultasi Singkat</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="lead-business" className="block text-xs font-semibold mb-1.5 text-light-text-secondary dark:text-dark-text-secondary">
+                        Nama Bisnis / Institusi *
+                      </label>
+                      <input
+                        id="lead-business"
+                        type="text"
+                        required
+                        value={businessName}
+                        onChange={(e) => setBusinessName(e.target.value)}
+                        placeholder="Contoh: Kopi Pagi / UNUSA KindDaycare"
+                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base text-base sm:text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="lead-contact" className="block text-xs font-semibold mb-1.5 text-light-text-secondary dark:text-dark-text-secondary">
+                        Nama Kamu *
+                      </label>
+                      <input
+                        id="lead-contact"
+                        type="text"
+                        required
+                        value={contactName}
+                        onChange={(e) => setContactName(e.target.value)}
+                        placeholder="Nama panggilan / PIC"
+                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base text-base sm:text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="lead-wa" className="block text-xs font-semibold mb-1.5 text-light-text-secondary dark:text-dark-text-secondary">
+                        Nomor WhatsApp Aktif *
+                      </label>
+                      <input
+                        id="lead-wa"
+                        type="tel"
+                        required
+                        value={whatsappNumber}
+                        onChange={(e) => setWhatsappNumber(e.target.value)}
+                        placeholder="08xxxxxxxxxx"
+                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base text-base sm:text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="lead-ig" className="block text-xs font-semibold mb-1.5 text-light-text-secondary dark:text-dark-text-secondary">
+                        Akun Instagram (Opsional)
+                      </label>
+                      <input
+                        id="lead-ig"
+                        type="text"
+                        value={instagramHandle}
+                        onChange={(e) => setInstagramHandle(e.target.value)}
+                        placeholder="@namausaha"
+                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base text-base sm:text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="lead-service" className="block text-xs font-semibold mb-1.5 text-light-text-secondary dark:text-dark-text-secondary">
+                      Layanan yang Diminati *
+                    </label>
+                    <select
+                      id="lead-service"
+                      value={serviceInterest}
+                      onChange={(e) => setServiceInterest(e.target.value as ServicePillar)}
+                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base text-base sm:text-sm"
+                    >
+                      {(Object.keys(SERVICE_PILLAR_LABELS) as ServicePillar[]).map((key) => (
+                        <option key={key} value={key}>
+                          {SERVICE_PILLAR_LABELS[key]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="lead-pain" className="block text-xs font-semibold mb-1.5 text-light-text-secondary dark:text-dark-text-secondary">
+                      Ceritakan Singkat Kebutuhan atau Kendalamu *
+                    </label>
+                    <textarea
+                      id="lead-pain"
+                      required
+                      rows={3}
+                      value={painPoint}
+                      onChange={(e) => setPainPoint(e.target.value)}
+                      placeholder="Contoh: Ingin merapikan feed Instagram dan butuh 4 video Reels per bulan..."
+                      className="w-full p-3.5 rounded-xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base text-base sm:text-sm"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="btn-asa w-full min-h-[48px] px-6 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                    <span>{submitting ? 'Mengirim...' : 'Kirim & Jadwalkan Obrolan'}</span>
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* 13. Framed Editorial Footer */}
+      <footer className="px-3 sm:px-6 pb-8 pt-6">
+        <div className="max-w-7xl mx-auto rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 sm:p-10 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
+          <div>
+            <p className="text-4xl sm:text-6xl font-bold tracking-tight dot">asa media</p>
+            <p className="text-xs text-light-text-secondary dark:text-dark-text-secondary mt-2">
+              Asa Media Digital · Partner Kreatif UMKM &amp; Institusi
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
+            <a href="https://www.instagram.com/asamediaa.id" target="_blank" rel="noreferrer" className="hover:underline">
+              Instagram @asamediaa.id
+            </a>
+            <a href={`https://wa.me/${WHATSAPP_ADMIN}`} target="_blank" rel="noreferrer" className="hover:underline">
+              WhatsApp
+            </a>
+            <button type="button" onClick={() => onNavigate('/app/login')} className="text-light-primary dark:text-dark-primary hover:underline">
+              Login Tim
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      {/* Portfolio Detail Modal */}
+      {selectedPortfolio && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedPortfolio(null);
+          }}
+        >
+          <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-8 space-y-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-mono font-semibold text-light-primary dark:text-dark-primary">
+                  {selectedPortfolio.client_name} · {SERVICE_PILLAR_LABELS[selectedPortfolio.category]}
+                </p>
+                <h3 className="text-2xl font-bold mt-1">{selectedPortfolio.title}</h3>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup detail studi kasus"
+                onClick={() => setSelectedPortfolio(null)}
+                className="min-w-[40px] min-h-[40px] rounded-full inline-flex items-center justify-center hover:bg-light-interactive dark:hover:bg-dark-interactive"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="aspect-[16/10] rounded-xl overflow-hidden bg-light-panel-dark">
+              <img
+                src={
+                  selectedPortfolio.file_id
+                    ? driveImageUrl(selectedPortfolio.file_id, 1000)
+                    : PLACEHOLDER_STOCK_MEDIA.portfolioBranding
+                }
+                onError={(e) => {
+                  e.currentTarget.src = SVG_FALLBACK_IMAGE;
+                }}
+                alt={selectedPortfolio.title}
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div className="rounded-xl bg-light-base dark:bg-dark-base p-4 space-y-1">
+                <p className="text-xs font-semibold uppercase tracking-wider text-light-text-secondary dark:text-dark-text-secondary">
+                  Tantangan
+                </p>
+                <p>{selectedPortfolio.challenge || selectedPortfolio.summary}</p>
+              </div>
+              <div className="rounded-xl bg-light-base dark:bg-dark-base p-4 space-y-1">
+                <p className="text-xs font-semibold uppercase tracking-wider text-light-text-secondary dark:text-dark-text-secondary">
+                  Solusi Asa Media
+                </p>
+                <p>{selectedPortfolio.solution || '-'}</p>
+              </div>
+            </div>
+
+            {selectedPortfolio.deliverables && (
+              <div className="text-sm">
+                <p className="text-xs font-semibold uppercase tracking-wider text-light-text-secondary dark:text-dark-text-secondary mb-1.5">
+                  Deliverables
+                </p>
+                <p>{selectedPortfolio.deliverables}</p>
+              </div>
+            )}
+
+            <div className="flex justify-end pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const cat = selectedPortfolio.category;
+                  const title = selectedPortfolio.title;
+                  setSelectedPortfolio(null);
+                  jumpToConsult(cat, `Saya tertarik dengan hasil kerja seperti "${title}".`);
+                }}
+                className="btn-asa min-h-[44px] px-5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold inline-flex items-center gap-2"
+              >
+                <span>Diskusikan Proyek Serupa</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
