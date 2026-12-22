@@ -14,11 +14,15 @@ import {
   MessageCircle,
   Moon,
   Palette,
+  Pause,
+  Play,
   RefreshCw,
   Send,
   Sun,
   X
 } from 'lucide-react';
+import { PillarEditorialGraphic, WorkflowTrackGraphic } from '../components/EditorialGraphics';
+import { WhatsAppPreviewModal, type CtaPresetContext } from '../components/WhatsAppPreviewModal';
 import { useTheme } from '../contexts/ThemeContext';
 import { useToast } from '../contexts/ToastContext';
 import { useAutoRefresh } from '../hooks/useAutoRefresh';
@@ -192,12 +196,37 @@ const FAQ_ITEMS = [
   }
 ];
 
-const QUICK_WA_CHIPS = [
-  { label: 'Tanya Kelola Sosmed', text: 'Halo Asa Media, saya ingin diskusi soal layanan Kelola Media Sosial untuk usaha saya.' },
-  { label: 'Buat Logo & Brand Kit', text: 'Halo Asa Media, saya tertarik membuat Desain Logo + Filosofi & Brand Kit.' },
-  { label: 'Shooting & Editing Video', text: 'Halo Asa Media, saya butuh bantuan shooting konten & editing video untuk promosi.' },
-  { label: 'Website / WebApp GASLY', text: 'Halo Asa Media, saya ingin konsultasi pembuatan Website / Landing Page / WebApp.' },
-  { label: 'Setup Lynk.id / Live', text: 'Halo Asa Media, saya ingin dibantu Setup Lynk.id / Setup Live UMKM.' }
+const QUICK_WA_CHIPS: Array<{ label: string; pillar: ServicePillar; greeting: string; note: string }> = [
+  {
+    label: 'Tanya Kelola Sosmed',
+    pillar: 'KELOLA_SOSMED_KONTEN',
+    greeting: 'Halo Asa Media Digital, saya ingin mendiskusikan layanan Kelola Media Sosial untuk usaha kami.',
+    note: 'Butuh bantuan perencanaan kalender konten, desain feed/story rutin, dan copywriting sosmed.'
+  },
+  {
+    label: 'Buat Logo & Brand Kit',
+    pillar: 'BRANDING_DESAIN',
+    greeting: 'Halo Asa Media Digital, saya tertarik membuat Desain Logo + Filosofi dan Brand Kit.',
+    note: 'Ingin merapikan identitas brand (logo, warna, tipografi, dan materi promosi dasar).'
+  },
+  {
+    label: 'Shooting & Editing Video',
+    pillar: 'KELOLA_SOSMED_KONTEN',
+    greeting: 'Halo Asa Media Digital, saya butuh bantuan shooting konten dan editing video pendek.',
+    note: 'Membutuhkan produksi dan editing video Reels/TikTok untuk promosi produk atau profil usaha.'
+  },
+  {
+    label: 'Website / WebApp GASLY',
+    pillar: 'WEB_APP_DIGITAL_SETUP',
+    greeting: 'Halo Asa Media Digital, saya ingin konsultasi Website, Landing Page, atau WebApp kolaborasi GASLY.',
+    note: 'Ingin membangun landing page penawaran atau WebApp operasional berbasis Google Sheets.'
+  },
+  {
+    label: 'Setup Lynk.id / Live',
+    pillar: 'WEB_APP_DIGITAL_SETUP',
+    greeting: 'Halo Asa Media Digital, saya ingin dibantu Setup Lynk.id atau Setup Live UMKM.',
+    note: 'Butuh penataan halaman katalog Lynk.id / bio link atau setup visual siaran Live.'
+  }
 ];
 
 const PAS_MANIFESTO_WORDS = (
@@ -243,6 +272,13 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   const [painPoint, setPainPoint] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submittedOk, setSubmittedOk] = useState(false);
+  const [activeCtaPreset, setActiveCtaPreset] = useState<CtaPresetContext | null>(null);
+  const [waModalOpen, setWaModalOpen] = useState(false);
+  const [formHighlight, setFormHighlight] = useState(false);
+  const [heroMediaMode, setHeroMediaMode] = useState<'VIDEO' | 'PHOTO'>('VIDEO');
+  const [heroVideoPlaying, setHeroVideoPlaying] = useState(true);
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+  const heroMediaBoxRef = useRef<HTMLDivElement | null>(null);
 
   // Lenis Smooth Scroll + Kelana Scroll-Driven Stack (Progress, PAS Ink Reveal, Sticky Folder Depth)
   useEffect(() => {
@@ -381,12 +417,49 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
     void loadPortfolio(true, false);
   }, { cooldownMs: 60_000 });
 
-  function jumpToConsult(pillar: ServicePillar, prefillNote?: string) {
-    setServiceInterest(pillar);
-    if (prefillNote && !painPoint) {
-      setPainPoint(prefillNote);
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    const box = heroMediaBoxRef.current;
+    if (!video || !box || heroMediaMode !== 'VIDEO') return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || selectedPortfolio || waModalOpen || !heroVideoPlaying) {
+      video.pause();
+      return;
     }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const isVisible = entries[0]?.isIntersecting;
+        if (isVisible && heroVideoPlaying && !selectedPortfolio && !waModalOpen) {
+          void video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [heroMediaMode, heroVideoPlaying, selectedPortfolio, waModalOpen]);
+
+  function triggerCtaPreset(preset: CtaPresetContext) {
+    setSubmittedOk(false);
+    setServiceInterest(preset.pillar);
+    setPainPoint(preset.noteSeed);
+    setActiveCtaPreset(preset);
+    setWaModalOpen(true);
+  }
+
+  function handleEditFullForm() {
+    setWaModalOpen(false);
     scrollToSection('kontak');
+    setFormHighlight(true);
+    window.setTimeout(() => setFormHighlight(false), 1600);
+    window.setTimeout(() => {
+      const target = document.getElementById(businessName ? 'lead-pain' : 'lead-business');
+      target?.focus();
+    }, 450);
   }
 
   async function handleLeadSubmit(e: React.FormEvent) {
@@ -427,11 +500,11 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
           </a>
 
           <nav aria-label="Navigasi Utama" className="hidden lg:flex items-center gap-6 text-sm font-medium text-light-text-secondary dark:text-dark-text-secondary">
-            <a href="#pilar" onClick={(e) => { e.preventDefault(); scrollToSection('#pilar'); }} className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Layanan</a>
-            <a href="#portofolio" onClick={(e) => { e.preventDefault(); scrollToSection('#portofolio'); }} className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Portofolio</a>
-            <a href="#paket" onClick={(e) => { e.preventDefault(); scrollToSection('#paket'); }} className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Paket</a>
-            <a href="#alur" onClick={(e) => { e.preventDefault(); scrollToSection('#alur'); }} className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Alur</a>
-            <a href="#faq" onClick={(e) => { e.preventDefault(); scrollToSection('#faq'); }} className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">FAQ</a>
+            <a href="#pilar" onClick={(e) => { e.preventDefault(); scrollToSection('#pilar'); }} className="asa-link-underline hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Layanan</a>
+            <a href="#portofolio" onClick={(e) => { e.preventDefault(); scrollToSection('#portofolio'); }} className="asa-link-underline hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Portofolio</a>
+            <a href="#paket" onClick={(e) => { e.preventDefault(); scrollToSection('#paket'); }} className="asa-link-underline hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Paket</a>
+            <a href="#alur" onClick={(e) => { e.preventDefault(); scrollToSection('#alur'); }} className="asa-link-underline hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Alur</a>
+            <a href="#faq" onClick={(e) => { e.preventDefault(); scrollToSection('#faq'); }} className="asa-link-underline hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">FAQ</a>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -452,15 +525,23 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               Portal Tim
             </button>
 
-            <a
-              href="#kontak"
-              className="hidden sm:inline-flex btn-asa items-center gap-2 min-h-[42px] pl-4 pr-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold"
+            <button
+              type="button"
+              onClick={() =>
+                triggerCtaPreset({
+                  sourceLabel: 'Navbar · Konsultasi Gratis',
+                  pillar: 'KELOLA_SOSMED_KONTEN',
+                  greetingLine: 'Halo Asa Media Digital, saya ingin menjadwalkan sesi konsultasi gratis untuk usaha kami.',
+                  noteSeed: 'Ingin ngobrol santai dulu mengenai kebutuhan konten, desain, atau kanal digital usaha kami.'
+                })
+              }
+              className="hidden sm:inline-flex btn-asa asa-btn-tactile items-center gap-2 min-h-[42px] pl-4 pr-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold"
             >
               <span>Konsultasi Gratis</span>
               <span className="arr w-8 h-8 rounded-full bg-white/20 dark:bg-black/15 inline-flex items-center justify-center">
-                <ArrowUpRight className="w-4 h-4" />
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </span>
-            </a>
+            </button>
 
             <button
               type="button"
@@ -520,15 +601,23 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <a
-                  href="#kontak"
-                  className="btn-asa inline-flex items-center gap-2.5 min-h-[48px] pl-6 pr-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold"
+                <button
+                  type="button"
+                  onClick={() =>
+                    triggerCtaPreset({
+                      sourceLabel: 'Hero Utama · Mulai Cerita Bisnismu',
+                      pillar: 'BUNDLING',
+                      greetingLine: 'Halo Asa Media Digital, saya baru melihat halaman utama dan ingin mulai mendiskusikan tampilan digital usaha kami.',
+                      noteSeed: 'Ingin merapikan identitas brand, konten media sosial, video, atau website/WebApp secara bertahap sesuai skala usaha.'
+                    })
+                  }
+                  className="btn-asa asa-btn-tactile inline-flex items-center gap-2.5 min-h-[48px] pl-6 pr-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold"
                 >
                   <span>Mulai Cerita Bisnismu</span>
                   <span className="arr w-9 h-9 rounded-full bg-white/20 dark:bg-black/15 inline-flex items-center justify-center">
-                    <ArrowUpRight className="w-4 h-4" />
+                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                   </span>
-                </a>
+                </button>
                 <a
                   href="#portofolio"
                   className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full border border-light-border-subtle dark:border-dark-border-subtle hover:bg-light-interactive dark:hover:bg-dark-interactive text-sm font-semibold"
@@ -542,32 +631,78 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             {/* Floating Spotlight Card (.person style) */}
             <div className="lg:col-span-5">
               <div className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base p-4 space-y-3.5 shadow-sm">
-                <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-light-panel-dark">
-                  <img
-                    src={
-                      featuredCase?.file_id
-                        ? driveImageUrl(featuredCase.file_id, 900)
-                        : PLACEHOLDER_STOCK_MEDIA.portfolioBranding
-                    }
-                    onError={(e) => {
-                      const img = e.currentTarget;
-                      if (featuredCase?.file_id && !img.dataset.triedFallback) {
-                        img.dataset.triedFallback = '1';
-                        img.src = driveImageFallbackUrl(featuredCase.file_id, 900);
-                      } else {
-                        img.src = SVG_FALLBACK_IMAGE;
+                <div ref={heroMediaBoxRef} className="relative aspect-[16/10] rounded-xl overflow-hidden bg-light-panel-dark">
+                  {heroMediaMode === 'VIDEO' && !featuredCase?.file_id ? (
+                    <video
+                      ref={heroVideoRef}
+                      src="/media/asa-showreel-preview.mp4"
+                      poster={PLACEHOLDER_STOCK_MEDIA.portfolioBranding}
+                      width={900}
+                      height={563}
+                      muted
+                      loop
+                      playsInline
+                      autoPlay
+                      preload="metadata"
+                      aria-label="Cuplikan visual studio Asa Media Digital"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={
+                        featuredCase?.file_id
+                          ? driveImageUrl(featuredCase.file_id, 900)
+                          : PLACEHOLDER_STOCK_MEDIA.portfolioBranding
                       }
-                    }}
-                    alt="Studi Kasus UNUSA KindDaycare oleh Asa Media Digital"
-                    width={900}
-                    height={563}
-                    fetchPriority="high"
-                    decoding="async"
-                    className="w-full h-full object-cover"
-                  />
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (featuredCase?.file_id && !img.dataset.triedFallback) {
+                          img.dataset.triedFallback = '1';
+                          img.src = driveImageFallbackUrl(featuredCase.file_id, 900);
+                        } else {
+                          img.src = SVG_FALLBACK_IMAGE;
+                        }
+                      }}
+                      alt="Studi Kasus UNUSA KindDaycare oleh Asa Media Digital"
+                      width={900}
+                      height={563}
+                      fetchPriority="high"
+                      decoding="async"
+                      className="w-full h-full object-cover"
+                    />
+                  )}
                   <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-panel-dark/95 text-white">
-                    {featuredCase?.file_id ? 'Studi Kasus Nyata' : 'Studi Kasus Pembuka · Visual Ilustrasi'}
+                    {featuredCase?.file_id
+                      ? 'Studi Kasus Nyata'
+                      : heroMediaMode === 'VIDEO'
+                        ? 'Showreel Preview · Siap Ganti Video Asli'
+                        : 'Studi Kasus Pembuka · Visual Ilustrasi'}
                   </span>
+                  {!featuredCase?.file_id && (
+                    <div className="absolute bottom-3 right-3 flex items-center gap-1.5">
+                      {heroMediaMode === 'VIDEO' && (
+                        <button
+                          type="button"
+                          aria-label={heroVideoPlaying ? 'Jeda video showreel' : 'Putar video showreel'}
+                          onClick={() => setHeroVideoPlaying((v) => !v)}
+                          className="min-w-[34px] min-h-[34px] rounded-full bg-light-panel-dark/90 text-white inline-flex items-center justify-center hover:bg-light-primary transition-colors"
+                        >
+                          {heroVideoPlaying ? (
+                            <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                          ) : (
+                            <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                          )}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setHeroMediaMode((m) => (m === 'VIDEO' ? 'PHOTO' : 'VIDEO'))}
+                        className="min-h-[34px] px-3 rounded-full bg-light-panel-dark/90 text-white text-[11px] font-semibold hover:bg-light-primary transition-colors"
+                      >
+                        {heroMediaMode === 'VIDEO' ? 'Lihat Foto' : 'Putar Showreel'}
+                      </button>
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -615,30 +750,36 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               {
                 num: '01',
                 tabLabel: 'Map 01 · Identitas',
+                graphicVariant: 'branding' as const,
                 icon: Palette,
                 pillar: 'BRANDING_DESAIN' as ServicePillar,
                 title: 'Brand Identity & Desain Kreatif',
                 desc: 'Membangun wajah usaha yang langsung dikenali dan memberi rasa percaya sejak pandangan pertama.',
-                items: ['Desain Logo + Filosofi', 'Brand Kit (Warna & Tipografi)', 'Stationery & Materi Promosi']
+                items: ['Desain Logo + Filosofi', 'Brand Kit (Warna & Tipografi)', 'Stationery & Materi Promosi'],
+                greeting: 'Halo Asa Media Digital, saya ingin mendiskusikan Pilar 01: Brand Identity & Desain Kreatif.'
               },
               {
                 num: '02',
                 tabLabel: 'Map 02 · Konten & Video',
+                graphicVariant: 'content' as const,
                 icon: Film,
                 pillar: 'KELOLA_SOSMED_KONTEN' as ServicePillar,
                 title: 'Kelola Sosmed & Produksi Konten',
                 desc: 'Hadir konsisten di Instagram & TikTok tanpa menyita waktu pemilik usaha mengurus operasional.',
-                items: ['Social Media Management', 'Kalender & Copywriting Konten', 'Shooting Konten & Editing Video']
+                items: ['Social Media Management', 'Kalender & Copywriting Konten', 'Shooting Konten & Editing Video'],
+                greeting: 'Halo Asa Media Digital, saya ingin mendiskusikan Pilar 02: Kelola Sosmed & Produksi Konten Video.'
               },
               {
                 num: '03',
                 tabLabel: 'Map 03 · Web & GASLY',
+                graphicVariant: 'webapp' as const,
                 icon: Code2,
                 pillar: 'WEB_APP_DIGITAL_SETUP' as ServicePillar,
                 title: 'Website, WebApp & Setup Digital',
                 badge: 'Kolaborasi GASLY',
                 desc: 'Rumah digital cepat, rapi, dan siap menerima pelanggan maupun membantu operasional harian tim.',
-                items: ['Landing Page AIDA+PAS & Website', 'WebApp Bisnis (Google Sheets)', 'Setup Lynk.id & Setup Live UMKM']
+                items: ['Landing Page AIDA+PAS & Website', 'WebApp Bisnis (Google Sheets)', 'Setup Lynk.id & Setup Live UMKM'],
+                greeting: 'Halo Asa Media Digital, saya ingin mendiskusikan Pilar 03: Website, WebApp GASLY & Setup Digital.'
               }
             ].map((card, idx) => {
               const Icon = card.icon;
@@ -673,25 +814,35 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                       <p className="text-sm sm:text-base text-light-text-secondary dark:text-dark-text-secondary leading-relaxed max-w-xl">
                         {card.desc}
                       </p>
+                      <div className="pt-1 max-w-md">
+                        <PillarEditorialGraphic variant={card.graphicVariant} />
+                      </div>
                     </div>
 
                     <div className="lg:col-span-5 space-y-4">
                       <ul className="space-y-2.5 p-4 rounded-card bg-light-base dark:bg-dark-base border border-light-border-subtle dark:border-dark-border-subtle">
                         {card.items.map((it) => (
                           <li key={it} className="flex items-center gap-2.5 text-sm font-medium">
-                            <Check className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" />
+                            <Check className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true" />
                             <span>{it}</span>
                           </li>
                         ))}
                       </ul>
                       <button
                         type="button"
-                        onClick={() => jumpToConsult(card.pillar, `Saya tertarik mendiskusikan layanan ${card.title}.`)}
-                        className="btn-asa inline-flex items-center justify-between w-full min-h-[44px] pl-5 pr-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold"
+                        onClick={() =>
+                          triggerCtaPreset({
+                            sourceLabel: `${card.tabLabel}`,
+                            pillar: card.pillar,
+                            greetingLine: card.greeting,
+                            noteSeed: `Tertarik membahas ruang lingkup ${card.title}: ${card.items.join(', ')}.`
+                          })
+                        }
+                        className="btn-asa asa-btn-tactile inline-flex items-center justify-between w-full min-h-[44px] pl-5 pr-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold"
                       >
                         <span>Diskusikan layanan ini</span>
                         <span className="arr w-8 h-8 rounded-full bg-white/20 dark:bg-black/15 inline-flex items-center justify-center">
-                          <ArrowUpRight className="w-4 h-4" />
+                          <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                         </span>
                       </button>
                     </div>
@@ -944,11 +1095,18 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                           <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">{srv.summary}</p>
                           <button
                             type="button"
-                            onClick={() => jumpToConsult(srv.pillar, `Saya ingin bertanya lebih lanjut soal ${srv.title}.`)}
-                            className="btn-asa min-h-[40px] px-4 rounded-full bg-dark-primary text-dark-on-primary text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
+                            onClick={() =>
+                              triggerCtaPreset({
+                                sourceLabel: `Ruang Lingkup ${srv.code}`,
+                                pillar: srv.pillar,
+                                greetingLine: `Halo Asa Media Digital, saya ingin bertanya detail layanan ${srv.title}.`,
+                                noteSeed: `Fokus kebutuhan pada ${srv.title} (${srv.summary})`
+                              })
+                            }
+                            className="btn-asa asa-btn-tactile min-h-[40px] px-4 rounded-full bg-dark-primary text-dark-on-primary text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
                           >
                             <span>Diskusikan Layanan Ini</span>
-                            <ArrowUpRight className="w-3.5 h-3.5 arr" />
+                            <ArrowUpRight className="w-3.5 h-3.5 arr" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
@@ -1056,19 +1214,22 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 <button
                   type="button"
                   onClick={() =>
-                    jumpToConsult(
-                      plan.pillar,
-                      `Saya tertarik dengan ${plan.name} (${plan.price} ${plan.unit}). Mohon bantu diskusi penyesuaian ruang lingkupnya.`
-                    )
+                    triggerCtaPreset({
+                      sourceLabel: `Paket ${billingMode === 'RETAINER' ? 'Bulanan' : 'Satuan'} · ${plan.name}`,
+                      pillar: plan.pillar,
+                      packageName: `${plan.name} (${plan.price} ${plan.unit})`,
+                      greetingLine: `Halo Asa Media Digital, saya tertarik memilih ${plan.name} untuk usaha kami.`,
+                      noteSeed: `Mohon bantu diskusi penyesuaian ruang lingkup untuk ${plan.name} (${plan.price} ${plan.unit}).`
+                    })
                   }
-                  className={`btn-asa w-full min-h-[46px] px-5 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 ${
+                  className={`btn-asa asa-btn-tactile asa-icon-react w-full min-h-[46px] px-5 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 ${
                     plan.highlight
                       ? 'bg-dark-primary text-dark-on-primary'
                       : 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
                   }`}
                 >
                   <span>Pilih &amp; Konsultasikan</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </article>
             ))}
@@ -1089,6 +1250,8 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               Empat langkah sederhana dari obrolan hingga tayang
             </h2>
           </div>
+
+          <WorkflowTrackGraphic />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
@@ -1260,21 +1423,27 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                   Ceritakan kebutuhan bisnismu sekarang
                 </h2>
                 <p className="text-sm text-slate-300 leading-relaxed">
-                  Belum yakin harus mulai dari mana? Klik salah satu topik di bawah untuk langsung menyapa tim Asa Media Digital lewat WhatsApp.
+                  Belum yakin harus mulai dari mana? Klik salah satu topik di bawah untuk mengisi form otomatis dan meninjau draf pesan WhatsApp sebelum dikirim.
                 </p>
 
                 <div className="flex flex-wrap gap-2 pt-2">
                   {QUICK_WA_CHIPS.map((chip) => (
-                    <a
+                    <button
                       key={chip.label}
-                      href={`https://wa.me/${WHATSAPP_ADMIN}?text=${encodeURIComponent(chip.text)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="min-h-[40px] px-3.5 py-2 rounded-full border border-white/15 bg-white/5 hover:bg-dark-primary hover:text-dark-on-primary text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                      type="button"
+                      onClick={() =>
+                        triggerCtaPreset({
+                          sourceLabel: `Topik Cepat · ${chip.label}`,
+                          pillar: chip.pillar,
+                          greetingLine: chip.greeting,
+                          noteSeed: chip.note
+                        })
+                      }
+                      className="asa-btn-tactile min-h-[40px] px-3.5 py-2 rounded-full border border-white/15 bg-white/5 hover:bg-dark-primary hover:text-dark-on-primary text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                     >
-                      <MessageCircle className="w-3.5 h-3.5" />
+                      <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{chip.label}</span>
-                    </a>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -1293,7 +1462,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             </div>
 
             {/* Right Consultation Form (GAS leads.create) */}
-            <div className="lg:col-span-7 rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 sm:p-9">
+            <div className={`lg:col-span-7 rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 sm:p-9 transition-colors ${formHighlight ? 'asa-form-highlight' : ''}`}>
               {submittedOk ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-8 space-y-4">
                   <div className="w-14 h-14 rounded-full bg-status-deal text-on-status-deal flex items-center justify-center">
@@ -1469,12 +1638,12 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          className="asa-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedPortfolio(null);
           }}
         >
-          <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-8 space-y-5 shadow-2xl">
+          <div className="asa-modal-panel w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-8 space-y-5 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-mono font-semibold text-light-primary dark:text-dark-primary">
@@ -1541,18 +1710,39 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 onClick={() => {
                   const cat = selectedPortfolio.category;
                   const title = selectedPortfolio.title;
+                  const client = selectedPortfolio.client_name;
                   setSelectedPortfolio(null);
-                  jumpToConsult(cat, `Saya tertarik dengan hasil kerja seperti "${title}".`);
+                  triggerCtaPreset({
+                    sourceLabel: `Studi Kasus · ${client}`,
+                    pillar: cat,
+                    packageName: `Referensi Proyek: ${title}`,
+                    greetingLine: `Halo Asa Media Digital, saya melihat studi kasus "${title}" (${client}) dan tertarik membuat proyek serupa.`,
+                    noteSeed: `Tertarik dengan pendekatan visual dan hasil kerja seperti "${title}" untuk usaha kami.`
+                  });
                 }}
-                className="btn-asa min-h-[44px] px-5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold inline-flex items-center gap-2"
+                className="btn-asa asa-btn-tactile min-h-[44px] px-5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold inline-flex items-center gap-2"
               >
                 <span>Diskusikan Proyek Serupa</span>
-                <ArrowUpRight className="w-4 h-4" />
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>
         </div>
       )}
+
+      {/* Interactive WhatsApp Message Preview & Confirmation Modal */}
+      <WhatsAppPreviewModal
+        open={waModalOpen}
+        preset={activeCtaPreset}
+        contactName={contactName}
+        businessName={businessName}
+        serviceInterest={serviceInterest}
+        painPoint={painPoint}
+        onContactNameChange={setContactName}
+        onBusinessNameChange={setBusinessName}
+        onClose={() => setWaModalOpen(false)}
+        onEditFullForm={handleEditFullForm}
+      />
     </div>
   );
 }
