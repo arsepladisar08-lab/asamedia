@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Paperclip, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { DriveUploadField } from '../components/DriveUploadField';
 import { SlideOverSheet } from '../components/SlideOverSheet';
 import { StepUpPinModal } from '../components/StepUpPinModal';
@@ -25,6 +26,8 @@ export default function TasksPage({ onNavigate }: TasksPageProps) {
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [filterProject, setFilterProject] = useState('ALL');
   const [filterType, setFilterType] = useState('ALL');
   const [mobileStage, setMobileStage] = useState<TaskStage>('PRODUKSI');
@@ -43,20 +46,33 @@ export default function TasksPage({ onNavigate }: TasksPageProps) {
   const [conflictMsg, setConflictMsg] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TaskItem | null>(null);
 
-  const loadData = useCallback(async (forceFresh = false) => {
-    setLoading(true);
+  const loadData = useCallback(async (forceFresh = false, showFeedback = false) => {
+    if (forceFresh) setRefreshing(true);
+    else setLoading(true);
     const [tRes, pRes] = await Promise.all([
       gasRequest<{ items: TaskItem[] }>('tasks.list', {}, { forceFresh }),
       gasRequest<{ items: ProjectItem[] }>('projects.list', {}, { forceFresh })
     ]);
-    if (tRes.status === 'success' && tRes.data?.items) setTasks(tRes.data.items);
-    if (pRes.status === 'success' && pRes.data?.items) setProjects(pRes.data.items);
+    let anyOk = false;
+    if (tRes.status === 'success' && tRes.data?.items) { setTasks(tRes.data.items); anyOk = true; }
+    if (pRes.status === 'success' && pRes.data?.items) { setProjects(pRes.data.items); anyOk = true; }
+    if (anyOk) {
+      setLastSyncedAt(tRes.meta?.timestamp || new Date().toISOString());
+      if (showFeedback) pushToast('Board tugas terbaru berhasil disinkronkan dari database.', 'success');
+    } else if (showFeedback) {
+      pushToast(tRes.message || 'Gagal memuat ulang tugas.', 'error');
+    }
     setLoading(false);
-  }, []);
+    setRefreshing(false);
+  }, [pushToast]);
 
   useEffect(() => {
-    void loadData(false);
+    void loadData(false, false);
   }, [loadData]);
+
+  useAutoRefresh(() => {
+    void loadData(true, false);
+  }, { cooldownMs: 60_000 });
 
   const projectMap = useMemo(() => {
     const m = new Map<string, ProjectItem>();
@@ -201,7 +217,9 @@ export default function TasksPage({ onNavigate }: TasksPageProps) {
       currentPath="/app/tasks"
       title="Board Tugas"
       onNavigate={onNavigate}
-      onRefresh={() => void loadData(true)}
+      onRefresh={() => void loadData(true, true)}
+      refreshing={refreshing}
+      lastSyncedAt={lastSyncedAt}
       primaryAction={
         <button
           type="button"

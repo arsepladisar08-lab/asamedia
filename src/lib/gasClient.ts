@@ -23,6 +23,35 @@ interface CacheEntry {
 }
 
 const readCache = new Map<string, CacheEntry>();
+const inFlightReads = new Map<string, Promise<GasEnvelope<unknown>>>();
+type MutationListener = (entityPrefix: string) => void;
+const mutationListeners = new Set<MutationListener>();
+
+export function subscribeGasMutation(listener: MutationListener): () => void {
+  mutationListeners.add(listener);
+  return () => {
+    mutationListeners.delete(listener);
+  };
+}
+
+function emitGasMutation(entityPrefix: string): void {
+  mutationListeners.forEach((fn) => {
+    try {
+      fn(entityPrefix);
+    } catch {
+      // Abaikan error listener individual
+    }
+  });
+}
+
+export function getCachedRead<T = unknown>(
+  action: string,
+  payload: Record<string, unknown> = {}
+): GasEnvelope<T> | null {
+  const cacheKey = `${action}:${JSON.stringify(payload)}`;
+  const hit = readCache.get(cacheKey);
+  return hit ? (hit.envelope as GasEnvelope<T>) : null;
+}
 
 export function isSimulationMode(): boolean {
   return !EXEC_URL || EXEC_URL.includes('REPLACE_WITH_DEPLOYMENT_ID');
@@ -498,104 +527,153 @@ export async function gasRequest<T = unknown>(
     }
   }
 
+  // Coalesce duplicate in-flight read calls to protect GAS quotas & prevent race conditions
+  const flightKey = options.forceFresh ? `${cacheKey}:fresh` : cacheKey;
+  if (isReadAction) {
+    const existingFlight = inFlightReads.get(flightKey);
+    if (existingFlight) {
+      return existingFlight as Promise<GasEnvelope<T>>;
+    }
+  }
+
   if (!isReadAction) {
     const entityPrefix = action.split('.')[0];
     invalidateReadCache(`${entityPrefix}.`);
-  }
-
-  if (isSimulationMode()) {
-    const simRes = await handleSimulationRequest<T>(action, payload);
-    if (isReadAction && simRes.status === 'success') {
-      readCache.set(cacheKey, { expiresAt: Date.now() + FRESH_TTL_MS, envelope: simRes });
-    }
-    return simRes;
-  }
-
-  // Quota Cooldown Fallback (Lapis 4)
-  if (isReadAction && Date.now() < quotaCooldownUntil) {
-    const stale = readCache.get(cacheKey);
-    if (stale) {
-      return {
-        ...(stale.envelope as GasEnvelope<T>),
-        meta: { ...stale.envelope.meta, fromCache: true }
-      };
+    if (entityPrefix === 'admin' || entityPrefix === 'file') {
+      invalidateReadCache();
     }
   }
 
-  const requiresIdem = options.idempotent !== undefined ? options.idempotent : !isReadAction;
-  const idemKey = requiresIdem ? generateUuidV4() : null;
-  const maxRetries = options.maxRetries !== undefined ? options.maxRetries : isReadAction || idemKey ? 2 : 0;
+  const executeCall = async (): Promise<GasEnvelope<T>> => {
+    if (isSimulationMode()) {
+      const simRes = await handleSimulationRequest<T>(action, payload);
+      if (isReadAction && simRes.status === 'success') {
+        readCache.set(cacheKey, { expiresAt: Date.now() + FRESH_TTL_MS, envelope: simRes });
+      }
+      if (!isReadAction && simRes.status === 'success') {
+        emitGasMutation(action.split('.')[0]);
+      }
+      return simRes;
+    }
 
-  const bodyStr = JSON.stringify({
-    action,
-    v: 1,
-    auth: getSessionToken(),
-    idem: idemKey,
-    payload
-  });
+    // Quota Cooldown Fallback (Lapis 4) — tetap kembalikan data terakhir yang tersimpan
+    if (isReadAction && !options.forceFresh && Date.now() < quotaCooldownUntil) {
+      const stale = readCache.get(cacheKey);
+      if (stale) {
+        return {
+          ...(stale.envelope as GasEnvelope<T>),
+          meta: { ...stale.envelope.meta, fromCache: true }
+        };
+      }
+    }
 
-  let attempt = 0;
-  while (true) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-    try {
-      const res = await fetch(EXEC_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        redirect: 'follow',
-        signal: controller.signal,
-        body: bodyStr
-      });
-      clearTimeout(timer);
+    const requiresIdem = options.idempotent !== undefined ? options.idempotent : !isReadAction;
+    const idemKey = requiresIdem ? generateUuidV4() : null;
+    const maxRetries = options.maxRetries !== undefined ? options.maxRetries : isReadAction || idemKey ? 2 : 0;
 
-      if (res.status === 429) {
-        quotaCooldownUntil = Date.now() + 15_000;
+    // Kirim fresh: true ke backend saat pengguna klik Muat Ulang agar CacheService 25 dtk ikut dibypass
+    const wirePayload = isReadAction && options.forceFresh ? { ...payload, fresh: true } : payload;
+
+    const bodyStr = JSON.stringify({
+      action,
+      v: 1,
+      auth: getSessionToken(),
+      idem: idemKey,
+      payload: wirePayload
+    });
+
+    let attempt = 0;
+    while (true) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+      try {
+        const res = await fetch(EXEC_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow',
+          signal: controller.signal,
+          body: bodyStr
+        });
+        clearTimeout(timer);
+
+        if (res.status === 429) {
+          quotaCooldownUntil = Date.now() + 15_000;
+          const stale = isReadAction ? readCache.get(cacheKey) : undefined;
+          if (stale) {
+            return {
+              ...(stale.envelope as GasEnvelope<T>),
+              message: 'Batas baca Google Sheets sementara penuh. Menampilkan data terakhir yang tersimpan.',
+              meta: { ...stale.envelope.meta, fromCache: true }
+            };
+          }
+          return {
+            status: 'error',
+            data: null,
+            message: 'Batas baca Google Sheets sementara penuh. Tunggu beberapa detik lalu muat ulang.',
+            code: 'ERR_SHEETS_QUOTA',
+            meta: { timestamp: nowIso() }
+          };
+        }
+
+        if (res.status >= 500 && attempt < maxRetries) {
+          attempt += 1;
+          const jitter = Math.floor(Math.random() * 180);
+          await new Promise((r) => setTimeout(r, 400 * Math.pow(2, attempt) + jitter));
+          continue;
+        }
+
+        const rawText = await res.text();
+        const envelope = JSON.parse(rawText) as GasEnvelope<T>;
+
+        if (envelope.code === 'FORBIDDEN' && envelope.meta?.sessionExpired === true) {
+          clearSession();
+        }
+        if (envelope.code === 'ERR_SHEETS_QUOTA') {
+          quotaCooldownUntil = Date.now() + 15_000;
+        }
+        if (envelope.code === 'LOCK_TIMEOUT' && attempt < maxRetries) {
+          attempt += 1;
+          const jitter = Math.floor(Math.random() * 180);
+          await new Promise((r) => setTimeout(r, 400 * Math.pow(2, attempt) + jitter));
+          continue;
+        }
+        if (isReadAction && envelope.status === 'success' && envelope.code === 'OK') {
+          readCache.set(cacheKey, { expiresAt: Date.now() + FRESH_TTL_MS, envelope });
+        }
+        if (!isReadAction && envelope.status === 'success' && envelope.code === 'OK') {
+          emitGasMutation(action.split('.')[0]);
+        }
+        return envelope;
+      } catch (err) {
+        clearTimeout(timer);
+        if (attempt < maxRetries) {
+          attempt += 1;
+          const jitter = Math.floor(Math.random() * 180);
+          await new Promise((r) => setTimeout(r, 400 * Math.pow(2, attempt) + jitter));
+          continue;
+        }
         return {
           status: 'error',
           data: null,
-          message: 'Batas baca Google Sheets sementara penuh. Menampilkan data terakhir yang tersimpan.',
-          code: 'ERR_SHEETS_QUOTA',
+          message:
+            err instanceof DOMException && err.name === 'AbortError'
+              ? 'Permintaan melewati batas waktu tunggu (20 detik). Silakan muat ulang.'
+              : 'Gagal terhubung ke server Apps Script. Periksa koneksi internet Anda.',
+          code: 'INTERNAL_ERROR',
           meta: { timestamp: nowIso() }
         };
       }
-
-      const rawText = await res.text();
-      const envelope = JSON.parse(rawText) as GasEnvelope<T>;
-
-      if (envelope.code === 'FORBIDDEN' && envelope.meta?.sessionExpired === true) {
-        clearSession();
-      }
-      if (envelope.code === 'ERR_SHEETS_QUOTA') {
-        quotaCooldownUntil = Date.now() + 15_000;
-      }
-      if (envelope.code === 'LOCK_TIMEOUT' && attempt < maxRetries) {
-        attempt += 1;
-        await new Promise((r) => setTimeout(r, 400 * Math.pow(2, attempt)));
-        continue;
-      }
-      if (isReadAction && envelope.status === 'success' && envelope.code === 'OK') {
-        readCache.set(cacheKey, { expiresAt: Date.now() + FRESH_TTL_MS, envelope });
-      }
-      return envelope;
-    } catch (err) {
-      clearTimeout(timer);
-      if (attempt < maxRetries) {
-        attempt += 1;
-        await new Promise((r) => setTimeout(r, 400 * Math.pow(2, attempt)));
-        continue;
-      }
-      return {
-        status: 'error',
-        data: null,
-        message:
-          err instanceof DOMException && err.name === 'AbortError'
-            ? 'Permintaan melewati batas waktu tunggu (20 detik). Silakan coba lagi.'
-            : 'Gagal terhubung ke server Apps Script. Periksa koneksi internet Anda.',
-        code: 'INTERNAL_ERROR',
-        meta: { timestamp: nowIso() }
-      };
     }
+  };
+
+  if (isReadAction) {
+    const promise = executeCall().finally(() => {
+      inFlightReads.delete(flightKey);
+    });
+    inFlightReads.set(flightKey, promise as Promise<GasEnvelope<unknown>>);
+    return promise;
   }
+  return executeCall();
 }
 
 export async function verifyStepUpPin(pin: string, targetAction: StepUpAction) {

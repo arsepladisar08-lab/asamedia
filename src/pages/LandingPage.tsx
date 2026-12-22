@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import {
   ArrowRight,
@@ -14,6 +14,7 @@ import {
   MessageCircle,
   Moon,
   Palette,
+  RefreshCw,
   Send,
   Sparkles,
   Sun,
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useToast } from '../contexts/ToastContext';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import {
   driveImageFallbackUrl,
   driveImageUrl,
@@ -199,6 +201,10 @@ const QUICK_WA_CHIPS = [
   { label: 'Setup Lynk.id / Live', text: 'Halo Asa Media, saya ingin dibantu Setup Lynk.id / Setup Live UMKM.' }
 ];
 
+const PAS_MANIFESTO_WORDS = (
+  'Mengurus produk, stok, dan pelanggan saja sudah menyita seluruh energi— apalagi harus memikirkan desain feed, jadwal shooting video, sampai halaman link bio yang rapi setiap minggu.'
+).split(' ');
+
 export default function LandingPage({ onNavigate }: LandingPageProps) {
   const { theme, toggleTheme } = useTheme();
   const { pushToast } = useToast();
@@ -206,10 +212,19 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
   const [portfolioLoading, setPortfolioLoading] = useState(true);
+  const [portfolioRefreshing, setPortfolioRefreshing] = useState(false);
+  const [portfolioError, setPortfolioError] = useState<string | null>(null);
   const [selectedPortfolio, setSelectedPortfolio] = useState<PortfolioItem | null>(null);
   const [openServiceId, setOpenServiceId] = useState<string>('sosmed');
   const [billingMode, setBillingMode] = useState<'RETAINER' | 'PROJECT'>('RETAINER');
   const [openFaqIdx, setOpenFaqIdx] = useState<number>(0);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [inkLitCount, setInkLitCount] = useState<number>(PAS_MANIFESTO_WORDS.length);
+
+  const lenisRef = useRef<Lenis | null>(null);
+  const progressRef = useRef<HTMLDivElement | null>(null);
+  const manifestoRef = useRef<HTMLElement | null>(null);
+  const folderCardRefs = useRef<(HTMLElement | null)[]>([]);
 
   // Consultation Form State
   const [businessName, setBusinessName] = useState('');
@@ -221,16 +236,91 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   const [submitting, setSubmitting] = useState(false);
   const [submittedOk, setSubmittedOk] = useState(false);
 
-  // Lenis Smooth Scroll — Hanya aktif di Landing Page `/` dengan guard prefers-reduced-motion
+  // Lenis Smooth Scroll + Kelana Scroll-Driven Stack (Progress, PAS Ink Reveal, Sticky Folder Depth)
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+
+    const updateScrollEffects = () => {
+      const scrollY = window.scrollY;
+      setIsScrolled(scrollY > 24);
+
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
+      if (progressRef.current) {
+        progressRef.current.style.setProperty('--scroll-progress', String(ratio));
+      }
+
+      if (prefersReduced) {
+        setInkLitCount(PAS_MANIFESTO_WORDS.length);
+        return;
+      }
+
+      // PAS Ink Scroll-Reveal (.about / data-ink)
+      if (manifestoRef.current) {
+        const rect = manifestoRef.current.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const start = vh * 0.88;
+        const end = vh * 0.24;
+        const progress = Math.min(1, Math.max(0, (start - rect.top) / Math.max(1, start - end + rect.height * 0.45)));
+        const count = Math.max(4, Math.round(progress * PAS_MANIFESTO_WORDS.length));
+        setInkLitCount(count);
+      }
+
+      // Sticky Stacked Folder subtle depth scale on desktop (>= 768px)
+      if (window.innerWidth >= 768) {
+        folderCardRefs.current.forEach((card, idx) => {
+          if (!card) return;
+          const nextCard = folderCardRefs.current[idx + 1];
+          if (!nextCard) {
+            card.style.setProperty('--folder-scale', '1');
+            return;
+          }
+          const cardRect = card.getBoundingClientRect();
+          const nextRect = nextCard.getBoundingClientRect();
+          const overlap = Math.max(0, cardRect.bottom - nextRect.top);
+          const factor = Math.min(1, overlap / Math.max(1, cardRect.height));
+          const scale = (1 - factor * 0.045).toFixed(4);
+          card.style.setProperty('--folder-scale', scale);
+        });
+      }
+    };
+
+    updateScrollEffects();
+
+    const revealEls = document.querySelectorAll('.kelana-reveal');
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    revealEls.forEach((el) => {
+      if (prefersReduced) el.classList.add('is-visible');
+      else io.observe(el);
+    });
+
+    if (prefersReduced) {
+      window.addEventListener('scroll', updateScrollEffects, { passive: true });
+      return () => {
+        io.disconnect();
+        window.removeEventListener('scroll', updateScrollEffects);
+      };
+    }
 
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true
+      smoothWheel: true,
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.6
     });
+    lenisRef.current = lenis;
+    lenis.on('scroll', updateScrollEffects);
 
     let rafId = 0;
     const raf = (time: number) => {
@@ -241,33 +331,54 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
     return () => {
       cancelAnimationFrame(rafId);
+      io.disconnect();
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
 
-  // Load Published Portfolio from GAS API
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      setPortfolioLoading(true);
-      const res = await gasRequest<{ items: PortfolioItem[] }>('portfolio.list', {});
-      if (active && res.status === 'success' && res.data?.items) {
-        setPortfolioItems(res.data.items);
-      }
-      if (active) setPortfolioLoading(false);
-    })();
-    return () => {
-      active = false;
-    };
+  const scrollToSection = useCallback((id: string) => {
+    const cleanId = id.replace(/^#/, '');
+    const el = document.getElementById(cleanId);
+    if (!el) return;
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(el, { offset: -84, duration: 1.05 });
+    } else {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
   }, []);
+
+  // Load Published Portfolio from GAS API (with explicit cache-busting refresh & retry)
+  const loadPortfolio = useCallback(async (forceFresh = false, showFeedback = false) => {
+    if (forceFresh) setPortfolioRefreshing(true);
+    else setPortfolioLoading(true);
+    setPortfolioError(null);
+    const res = await gasRequest<{ items: PortfolioItem[] }>('portfolio.list', {}, { forceFresh });
+    if (res.status === 'success' && res.data?.items) {
+      setPortfolioItems(res.data.items);
+      if (showFeedback) pushToast('Portofolio terbaru berhasil dimuat dari database.', 'success');
+    } else {
+      setPortfolioError(res.message || 'Gagal memuat portofolio dari database.');
+      if (showFeedback) pushToast(res.message || 'Gagal menyegarkan portofolio.', 'error');
+    }
+    setPortfolioLoading(false);
+    setPortfolioRefreshing(false);
+  }, [pushToast]);
+
+  useEffect(() => {
+    void loadPortfolio(false, false);
+  }, [loadPortfolio]);
+
+  useAutoRefresh(() => {
+    void loadPortfolio(true, false);
+  }, { cooldownMs: 60_000 });
 
   function jumpToConsult(pillar: ServicePillar, prefillNote?: string) {
     setServiceInterest(pillar);
     if (prefillNote && !painPoint) {
       setPainPoint(prefillNote);
     }
-    const el = document.getElementById('kontak');
-    el?.scrollIntoView({ behavior: 'smooth' });
+    scrollToSection('kontak');
   }
 
   async function handleLeadSubmit(e: React.FormEvent) {
@@ -299,19 +410,20 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
   return (
     <div className="min-h-screen bg-light-base dark:bg-dark-base text-light-text-primary dark:text-dark-text-primary">
+      <div ref={progressRef} className="kelana-scroll-progress" aria-hidden="true" />
       {/* 1. Floating Sticky Navbar */}
       <header className="sticky top-0 z-30 px-3 sm:px-6 pt-3">
-        <div className="max-w-7xl mx-auto rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md px-4 sm:px-6 h-16 flex items-center justify-between gap-3 shadow-sm">
+        <div className={`max-w-7xl mx-auto rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md px-4 sm:px-6 h-16 flex items-center justify-between gap-3 transition-all duration-300 ${isScrolled ? 'shadow-lg border-light-primary/25 dark:border-dark-primary/25' : 'shadow-sm'}`}>
           <a href="#hero" className="text-xl sm:text-2xl font-bold tracking-tight dot">
             asa media
           </a>
 
           <nav aria-label="Navigasi Utama" className="hidden lg:flex items-center gap-6 text-sm font-medium text-light-text-secondary dark:text-dark-text-secondary">
-            <a href="#pilar" className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Layanan</a>
-            <a href="#portofolio" className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Portofolio</a>
-            <a href="#paket" className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Paket</a>
-            <a href="#alur" className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Alur</a>
-            <a href="#faq" className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">FAQ</a>
+            <a href="#pilar" onClick={(e) => { e.preventDefault(); scrollToSection('#pilar'); }} className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Layanan</a>
+            <a href="#portofolio" onClick={(e) => { e.preventDefault(); scrollToSection('#portofolio'); }} className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Portofolio</a>
+            <a href="#paket" onClick={(e) => { e.preventDefault(); scrollToSection('#paket'); }} className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Paket</a>
+            <a href="#alur" onClick={(e) => { e.preventDefault(); scrollToSection('#alur'); }} className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Alur</a>
+            <a href="#faq" onClick={(e) => { e.preventDefault(); scrollToSection('#faq'); }} className="hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">FAQ</a>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -487,10 +599,11 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="kelana-folders-stack">
             {[
               {
                 num: '01',
+                tabLabel: 'Map 01 · Identitas',
                 icon: Palette,
                 pillar: 'BRANDING_DESAIN' as ServicePillar,
                 title: 'Brand Identity & Desain Kreatif',
@@ -499,6 +612,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               },
               {
                 num: '02',
+                tabLabel: 'Map 02 · Konten & Video',
                 icon: Film,
                 pillar: 'KELOLA_SOSMED_KONTEN' as ServicePillar,
                 title: 'Kelola Sosmed & Produksi Konten',
@@ -507,6 +621,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               },
               {
                 num: '03',
+                tabLabel: 'Map 03 · Web & GASLY',
                 icon: Code2,
                 pillar: 'WEB_APP_DIGITAL_SETUP' as ServicePillar,
                 title: 'Website, WebApp & Setup Digital',
@@ -514,72 +629,83 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 desc: 'Rumah digital cepat, rapi, dan siap menerima pelanggan maupun membantu operasional harian tim.',
                 items: ['Landing Page AIDA+PAS & Website', 'WebApp Bisnis (Google Sheets)', 'Setup Lynk.id & Setup Live UMKM']
               }
-            ].map((card) => {
+            ].map((card, idx) => {
               const Icon = card.icon;
               return (
                 <article
                   key={card.num}
-                  className="rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-light-primary/60 dark:hover:border-dark-primary/60 transition-colors"
+                  ref={(el) => {
+                    folderCardRefs.current[idx] = el;
+                  }}
+                  style={{ '--folder-top': `${92 + idx * 24}px`, zIndex: idx + 1 } as React.CSSProperties}
+                  className="kelana-folder-card"
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="w-11 h-11 rounded-2xl bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft inline-flex items-center justify-center">
-                        <Icon className="w-5 h-5" />
+                  <div className="kelana-folder-tab bg-light-surface dark:bg-dark-surface border border-b-0 border-light-border-subtle dark:border-dark-border-subtle text-light-primary dark:text-dark-primary font-mono">
+                    <span>{card.tabLabel}</span>
+                    {card.badge && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-sans font-semibold bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft">
+                        {card.badge}
                       </span>
-                      <div className="flex items-center gap-2">
-                        {card.badge && (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft">
-                            {card.badge}
-                          </span>
-                        )}
+                    )}
+                  </div>
+                  <div className="rounded-b-frame rounded-tr-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-9 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                    <div className="lg:col-span-7 space-y-4">
+                      <div className="flex items-center gap-3">
+                        <span className="w-12 h-12 rounded-2xl bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft inline-flex items-center justify-center">
+                          <Icon className="w-5 h-5" />
+                        </span>
                         <span className="font-mono text-xs text-light-text-secondary dark:text-dark-text-secondary">
-                          {card.num}
+                          PILAR {card.num}
                         </span>
                       </div>
-                    </div>
-
-                    <div>
-                      <h3 className="text-xl font-bold tracking-tight">{card.title}</h3>
-                      <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary mt-2 leading-relaxed">
+                      <h3 className="text-2xl sm:text-3xl font-bold tracking-tight">{card.title}</h3>
+                      <p className="text-sm sm:text-base text-light-text-secondary dark:text-dark-text-secondary leading-relaxed max-w-xl">
                         {card.desc}
                       </p>
                     </div>
 
-                    <ul className="space-y-2 pt-2 border-t border-light-border-subtle dark:border-dark-border-subtle">
-                      {card.items.map((it) => (
-                        <li key={it} className="flex items-center gap-2 text-sm">
-                          <Check className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" />
-                          <span>{it}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="lg:col-span-5 space-y-4">
+                      <ul className="space-y-2.5 p-4 rounded-card bg-light-base dark:bg-dark-base border border-light-border-subtle dark:border-dark-border-subtle">
+                        {card.items.map((it) => (
+                          <li key={it} className="flex items-center gap-2.5 text-sm font-medium">
+                            <Check className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" />
+                            <span>{it}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <button
+                        type="button"
+                        onClick={() => jumpToConsult(card.pillar, `Saya tertarik mendiskusikan layanan ${card.title}.`)}
+                        className="btn-asa inline-flex items-center justify-between w-full min-h-[44px] pl-5 pr-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold"
+                      >
+                        <span>Diskusikan layanan ini</span>
+                        <span className="arr w-8 h-8 rounded-full bg-white/20 dark:bg-black/15 inline-flex items-center justify-center">
+                          <ArrowUpRight className="w-4 h-4" />
+                        </span>
+                      </button>
+                    </div>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => jumpToConsult(card.pillar, `Saya tertarik mendiskusikan layanan ${card.title}.`)}
-                    className="inline-flex items-center justify-between w-full min-h-[42px] px-4 rounded-full bg-light-interactive dark:bg-dark-interactive hover:bg-light-primary hover:text-white dark:hover:bg-dark-primary dark:hover:text-dark-on-primary text-sm font-semibold transition-colors"
-                  >
-                    <span>Diskusikan layanan ini</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
                 </article>
               );
             })}
           </div>
         </section>
 
-        {/* 4. PAS Scroll-Reveal Manifesto (.about) */}
-        <section id="tentang" className="max-w-5xl mx-auto py-4 sm:py-8">
+        {/* 4. PAS Scroll-Reveal Manifesto (.about / data-ink) */}
+        <section id="tentang" ref={manifestoRef} className="max-w-5xl mx-auto py-4 sm:py-8 kelana-reveal">
           <div className="rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 sm:p-12 space-y-5">
             <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
               Kenapa Asa Media Digital Hadir
             </p>
-            <p className="text-2xl sm:text-4xl font-semibold leading-[1.22] tracking-tight">
-              Mengurus produk, stok, dan pelanggan saja sudah menyita seluruh energi—{' '}
-              <span className="text-light-text-secondary dark:text-dark-text-secondary">
-                apalagi harus memikirkan desain feed, jadwal shooting video, sampai halaman link bio yang rapi setiap minggu.
-              </span>
+            <p data-ink="true" className="text-2xl sm:text-4xl font-semibold leading-[1.24] tracking-tight">
+              {PAS_MANIFESTO_WORDS.map((word, idx) => (
+                <span
+                  key={`${word}-${idx}`}
+                  className={`kelana-ink-word ${idx < inkLitCount ? 'is-lit' : ''}`}
+                >
+                  {word}
+                </span>
+              ))}
             </p>
             <p className="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary leading-relaxed max-w-3xl">
               Asa Media Digital hadir bukan untuk menambah daftar tugasmu, melainkan menjadi partner kreatif yang bekerja dengan alur jelas—mulai dari obrolan santai, brief terstruktur, produksi tepat waktu, hingga evaluasi yang jujur.
@@ -588,7 +714,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         </section>
 
         {/* 5. Portfolio Showcase & Visual Collage (Live GAS portfolio.list + Labeled Placeholders) */}
-        <section id="portofolio" className="max-w-7xl mx-auto space-y-6">
+        <section id="portofolio" className="kelana-reveal max-w-7xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
@@ -598,10 +724,35 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 Karya UMKM &amp; Institusi Terpilih
               </h2>
             </div>
-            <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary max-w-md">
-              Karya terbit dimuat otomatis dari Google Sheets; slot tambahan bertanda ilustrasi siap diganti saat proyek baru dipublikasikan.
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary max-w-sm">
+                Karya terbit dimuat langsung dari Google Sheets; slot tambahan bertanda ilustrasi siap diganti.
+              </p>
+              <button
+                type="button"
+                onClick={() => void loadPortfolio(true, true)}
+                disabled={portfolioRefreshing}
+                aria-label="Muat ulang portofolio terbaru dari database"
+                className="min-h-[40px] px-3.5 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface hover:bg-light-interactive dark:hover:bg-dark-interactive text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60 transition-colors shrink-0"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${portfolioRefreshing ? 'animate-spin text-light-primary dark:text-dark-primary' : ''}`} />
+                <span>{portfolioRefreshing ? 'Menyegarkan...' : 'Segarkan'}</span>
+              </button>
+            </div>
           </div>
+
+          {portfolioError && (
+            <div className="rounded-card border border-red-300 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+              <span className="text-red-800 dark:text-red-200">{portfolioError}</span>
+              <button
+                type="button"
+                onClick={() => void loadPortfolio(true, true)}
+                className="min-h-[36px] px-3.5 rounded-full bg-red-600 text-white text-xs font-semibold hover:bg-red-700"
+              >
+                Coba Lagi
+              </button>
+            </div>
+          )}
 
           {portfolioLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -621,7 +772,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               {portfolioItems.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface overflow-hidden flex flex-col justify-between"
+                  className="group kelana-card-hover rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface overflow-hidden flex flex-col justify-between"
                 >
                   <div>
                     <div className="relative aspect-[16/10] bg-light-panel-dark overflow-hidden">
@@ -641,7 +792,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                           }
                         }}
                         alt={item.title}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover kelana-media-zoom"
                       />
                       <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-surface/90 text-light-text-primary">
                         {SERVICE_PILLAR_LABELS[item.category] || item.category}
@@ -762,21 +913,23 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                         <span className="font-mono text-xs text-dark-primary">{srv.code}</span>
                         <span className="text-lg sm:text-xl font-semibold">{srv.title}</span>
                       </div>
-                      <ChevronDown className={`w-5 h-5 text-dark-primary transition-transform shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
+                      <ChevronDown data-open={isOpen ? 'true' : 'false'} className="kelana-accordion-chevron w-5 h-5 text-dark-primary shrink-0" />
                     </button>
-                    {isOpen && (
-                      <div className="pt-3 pl-9 pr-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">{srv.summary}</p>
-                        <button
-                          type="button"
-                          onClick={() => jumpToConsult(srv.pillar, `Saya ingin bertanya lebih lanjut soal ${srv.title}.`)}
-                          className="min-h-[40px] px-4 rounded-full bg-dark-primary text-dark-on-primary text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
-                        >
-                          <span>Diskusikan Layanan Ini</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </button>
+                    <div className="kelana-accordion-body" data-open={isOpen ? 'true' : 'false'}>
+                      <div className="kelana-accordion-inner">
+                        <div className="pt-3 pb-1 pl-9 pr-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                          <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">{srv.summary}</p>
+                          <button
+                            type="button"
+                            onClick={() => jumpToConsult(srv.pillar, `Saya ingin bertanya lebih lanjut soal ${srv.title}.`)}
+                            className="btn-asa min-h-[40px] px-4 rounded-full bg-dark-primary text-dark-on-primary text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
+                          >
+                            <span>Diskusikan Layanan Ini</span>
+                            <ArrowUpRight className="w-3.5 h-3.5 arr" />
+                          </button>
+                        </div>
                       </div>
-                    )}
+                    </div>
                   </div>
                 );
               })}
@@ -785,7 +938,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         </section>
 
         {/* 7. Section Pricing / Estimasi Paket (2 Mode Toggle) */}
-        <section id="paket" className="max-w-7xl mx-auto space-y-8">
+        <section id="paket" className="kelana-reveal max-w-7xl mx-auto space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div>
               <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
@@ -830,11 +983,11 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div key={billingMode} className="grid grid-cols-1 md:grid-cols-3 gap-5 kelana-fade-swap">
             {PRICING_PLANS[billingMode].map((plan) => (
               <article
                 key={plan.name}
-                className={`rounded-frame p-6 sm:p-7 border flex flex-col justify-between gap-6 ${
+                className={`kelana-card-hover rounded-frame p-6 sm:p-7 border flex flex-col justify-between gap-6 ${
                   plan.highlight
                     ? 'bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark border-light-panel-dark dark:border-dark-primary/40 shadow-xl'
                     : 'bg-light-surface dark:bg-dark-surface border-light-border-subtle dark:border-dark-border-subtle'
@@ -904,7 +1057,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         </section>
 
         {/* 8. 4-Step Process Timeline (.steps) */}
-        <section id="alur" className="max-w-7xl mx-auto space-y-6">
+        <section id="alur" className="kelana-reveal max-w-7xl mx-auto space-y-6">
           <div>
             <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
               Cara Kami Bekerja
@@ -934,7 +1087,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         </section>
 
         {/* 9. Tim & Ruang Kerja (Placeholder Foto Stok Gratis Terlabel) */}
-        <section id="tim" className="max-w-7xl mx-auto space-y-6">
+        <section id="tim" className="kelana-reveal max-w-7xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
@@ -987,7 +1140,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         </section>
 
         {/* 10. Cerita Klien & Wawasan UMKM (Honest Slot — Zero Fake Quotes/Stars) */}
-        <section id="cerita" className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <section id="cerita" className="kelana-reveal max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-5 rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 flex flex-col justify-between gap-5">
             <div className="space-y-3">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft">
@@ -1028,7 +1181,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         </section>
 
         {/* 11. Sticky-Left FAQ Accordion (.faq) */}
-        <section id="faq" className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <section id="faq" className="kelana-reveal max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-3">
             <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
               FAQ
@@ -1056,13 +1209,15 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                     className="w-full min-h-[42px] flex items-center justify-between gap-4 text-left font-semibold text-base"
                   >
                     <span>{item.q}</span>
-                    <ChevronDown className={`w-5 h-5 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown data-open={isOpen ? 'true' : 'false'} className="kelana-accordion-chevron w-5 h-5 shrink-0" />
                   </button>
-                  {isOpen && (
-                    <p className="pt-3 text-sm text-light-text-secondary dark:text-dark-text-secondary leading-relaxed border-t border-light-border-subtle dark:border-dark-border-subtle mt-3">
-                      {item.a}
-                    </p>
-                  )}
+                  <div className="kelana-accordion-body" data-open={isOpen ? 'true' : 'false'}>
+                    <div className="kelana-accordion-inner">
+                      <p className="pt-3 text-sm text-light-text-secondary dark:text-dark-text-secondary leading-relaxed border-t border-light-border-subtle dark:border-dark-border-subtle mt-3">
+                        {item.a}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               );
             })}
@@ -1070,7 +1225,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         </section>
 
         {/* 12. Contact Panel + Quick-Topic WA Chips & Consultation Form */}
-        <section id="kontak" className="max-w-7xl mx-auto">
+        <section id="kontak" className="kelana-reveal max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Left Dark Panel with Quick-Topic WhatsApp Chips */}
             <div className="lg:col-span-5 dark-panel rounded-frame bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark p-7 sm:p-9 flex flex-col justify-between gap-8">

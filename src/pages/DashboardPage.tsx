@@ -10,6 +10,8 @@ import {
   Users
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
+import { useToast } from '../contexts/ToastContext';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { gasRequest } from '../lib/gasClient';
 import {
   SERVICE_PILLAR_LABELS,
@@ -26,24 +28,40 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
   const [leads, setLeads] = useState<LeadItem[]>([]);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [tasks, setTasks] = useState<TaskItem[]>([]);
+  const { pushToast } = useToast();
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
-  const loadAll = useCallback(async (forceFresh = false) => {
-    setLoading(true);
+  const loadAll = useCallback(async (forceFresh = false, showFeedback = false) => {
+    if (forceFresh) setRefreshing(true);
+    else setLoading(true);
     const [lRes, pRes, tRes] = await Promise.all([
       gasRequest<{ items: LeadItem[] }>('leads.list', {}, { forceFresh }),
       gasRequest<{ items: ProjectItem[] }>('projects.list', {}, { forceFresh }),
       gasRequest<{ items: TaskItem[] }>('tasks.list', {}, { forceFresh })
     ]);
-    if (lRes.status === 'success' && lRes.data?.items) setLeads(lRes.data.items);
-    if (pRes.status === 'success' && pRes.data?.items) setProjects(pRes.data.items);
-    if (tRes.status === 'success' && tRes.data?.items) setTasks(tRes.data.items);
+    let anyOk = false;
+    if (lRes.status === 'success' && lRes.data?.items) { setLeads(lRes.data.items); anyOk = true; }
+    if (pRes.status === 'success' && pRes.data?.items) { setProjects(pRes.data.items); anyOk = true; }
+    if (tRes.status === 'success' && tRes.data?.items) { setTasks(tRes.data.items); anyOk = true; }
+    if (anyOk) {
+      setLastSyncedAt(lRes.meta?.timestamp || new Date().toISOString());
+      if (showFeedback) pushToast('Ringkasan terbaru berhasil disinkronkan dari database.', 'success');
+    } else if (showFeedback) {
+      pushToast(lRes.message || 'Gagal menyegarkan data. Menampilkan data terakhir.', 'error');
+    }
     setLoading(false);
-  }, []);
+    setRefreshing(false);
+  }, [pushToast]);
 
   useEffect(() => {
-    void loadAll(false);
+    void loadAll(false, false);
   }, [loadAll]);
+
+  useAutoRefresh(() => {
+    void loadAll(true, false);
+  }, { cooldownMs: 60_000 });
 
   const kpis = useMemo(() => {
     const now = Date.now();
@@ -77,7 +95,9 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
       currentPath="/app"
       title="Dashboard"
       onNavigate={onNavigate}
-      onRefresh={() => void loadAll(true)}
+      onRefresh={() => void loadAll(true, true)}
+      refreshing={refreshing}
+      lastSyncedAt={lastSyncedAt}
       primaryAction={
         <button
           type="button"

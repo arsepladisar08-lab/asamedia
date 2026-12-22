@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { SlideOverSheet } from '../components/SlideOverSheet';
 import { StepUpPinModal } from '../components/StepUpPinModal';
 import { useAuth } from '../contexts/AuthContext';
@@ -26,6 +27,8 @@ export default function ProjectsPage({ onNavigate }: ProjectsPageProps) {
 
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
 
@@ -43,18 +46,28 @@ export default function ProjectsPage({ onNavigate }: ProjectsPageProps) {
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ProjectItem | null>(null);
 
-  const loadProjects = useCallback(async (forceFresh = false) => {
-    setLoading(true);
+  const loadProjects = useCallback(async (forceFresh = false, showFeedback = false) => {
+    if (forceFresh) setRefreshing(true);
+    else setLoading(true);
     const res = await gasRequest<{ items: ProjectItem[] }>('projects.list', {}, { forceFresh });
     if (res.status === 'success' && res.data?.items) {
       setProjects(res.data.items);
+      setLastSyncedAt(res.meta?.timestamp || new Date().toISOString());
+      if (showFeedback) pushToast('Daftar proyek terbaru berhasil dimuat dari database.', 'success');
+    } else if (showFeedback) {
+      pushToast(res.message || 'Gagal memuat ulang proyek.', 'error');
     }
     setLoading(false);
-  }, []);
+    setRefreshing(false);
+  }, [pushToast]);
 
   useEffect(() => {
-    void loadProjects(false);
+    void loadProjects(false, false);
   }, [loadProjects]);
+
+  useAutoRefresh(() => {
+    void loadProjects(true, false);
+  }, { cooldownMs: 60_000 });
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -130,7 +143,9 @@ export default function ProjectsPage({ onNavigate }: ProjectsPageProps) {
       currentPath="/app/projects"
       title="Proyek"
       onNavigate={onNavigate}
-      onRefresh={() => void loadProjects(true)}
+      onRefresh={() => void loadProjects(true, true)}
+      refreshing={refreshing}
+      lastSyncedAt={lastSyncedAt}
       primaryAction={
         <button
           type="button"

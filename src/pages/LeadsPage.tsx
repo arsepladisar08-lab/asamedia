@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Briefcase, MessageCircle, Pencil, Search, Trash2 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { SlideOverSheet } from '../components/SlideOverSheet';
 import { StepUpPinModal } from '../components/StepUpPinModal';
 import { useAuth } from '../contexts/AuthContext';
@@ -33,6 +34,8 @@ export default function LeadsPage({ onNavigate }: LeadsPageProps) {
 
   const [leads, setLeads] = useState<LeadItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
 
@@ -43,18 +46,28 @@ export default function LeadsPage({ onNavigate }: LeadsPageProps) {
   const [conflictMsg, setConflictMsg] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<LeadItem | null>(null);
 
-  const loadLeads = useCallback(async (forceFresh = false) => {
-    setLoading(true);
+  const loadLeads = useCallback(async (forceFresh = false, showFeedback = false) => {
+    if (forceFresh) setRefreshing(true);
+    else setLoading(true);
     const res = await gasRequest<{ items: LeadItem[] }>('leads.list', {}, { forceFresh });
     if (res.status === 'success' && res.data?.items) {
       setLeads(res.data.items);
+      setLastSyncedAt(res.meta?.timestamp || new Date().toISOString());
+      if (showFeedback) pushToast('Data prospek terbaru berhasil dimuat dari database.', 'success');
+    } else if (showFeedback) {
+      pushToast(res.message || 'Gagal memuat ulang prospek.', 'error');
     }
     setLoading(false);
-  }, []);
+    setRefreshing(false);
+  }, [pushToast]);
 
   useEffect(() => {
-    void loadLeads(false);
+    void loadLeads(false, false);
   }, [loadLeads]);
+
+  useAutoRefresh(() => {
+    void loadLeads(true, false);
+  }, { cooldownMs: 60_000 });
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -118,7 +131,7 @@ export default function LeadsPage({ onNavigate }: LeadsPageProps) {
   }
 
   return (
-    <AppShell currentPath="/app/leads" title="Prospek" onNavigate={onNavigate} onRefresh={() => void loadLeads(true)}>
+    <AppShell currentPath="/app/leads" title="Prospek" onNavigate={onNavigate} onRefresh={() => void loadLeads(true, true)} refreshing={refreshing} lastSyncedAt={lastSyncedAt}>
       <div className="space-y-4">
         {/* Unified Toolbar */}
         <div className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">

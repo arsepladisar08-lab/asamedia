@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Info, Pencil, Plus, Trash2 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { DriveUploadField } from '../components/DriveUploadField';
 import { SlideOverSheet } from '../components/SlideOverSheet';
 import { StepUpPinModal } from '../components/StepUpPinModal';
@@ -28,6 +29,8 @@ export default function PortfolioPage({ onNavigate }: PortfolioPageProps) {
 
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editing, setEditing] = useState<PortfolioItem | null>(null);
@@ -43,18 +46,28 @@ export default function PortfolioPage({ onNavigate }: PortfolioPageProps) {
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<PortfolioItem | null>(null);
 
-  const loadPortfolio = useCallback(async (forceFresh = false) => {
-    setLoading(true);
+  const loadPortfolio = useCallback(async (forceFresh = false, showFeedback = false) => {
+    if (forceFresh) setRefreshing(true);
+    else setLoading(true);
     const res = await gasRequest<{ items: PortfolioItem[] }>('portfolio.list', {}, { forceFresh });
     if (res.status === 'success' && res.data?.items) {
       setItems(res.data.items);
+      setLastSyncedAt(res.meta?.timestamp || new Date().toISOString());
+      if (showFeedback) pushToast('Daftar portofolio terbaru berhasil dimuat dari database.', 'success');
+    } else if (showFeedback) {
+      pushToast(res.message || 'Gagal memuat ulang portofolio.', 'error');
     }
     setLoading(false);
-  }, []);
+    setRefreshing(false);
+  }, [pushToast]);
 
   useEffect(() => {
-    void loadPortfolio(false);
+    void loadPortfolio(false, false);
   }, [loadPortfolio]);
+
+  useAutoRefresh(() => {
+    void loadPortfolio(true, false);
+  }, { cooldownMs: 60_000 });
 
   function openCreate() {
     setEditing(null);
@@ -116,7 +129,9 @@ export default function PortfolioPage({ onNavigate }: PortfolioPageProps) {
       currentPath="/app/portfolio"
       title="Portofolio"
       onNavigate={onNavigate}
-      onRefresh={() => void loadPortfolio(true)}
+      onRefresh={() => void loadPortfolio(true, true)}
+      refreshing={refreshing}
+      lastSyncedAt={lastSyncedAt}
       primaryAction={
         isAdmin ? (
           <button
