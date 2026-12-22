@@ -16,7 +16,6 @@ import {
   Palette,
   RefreshCw,
   Send,
-  Sparkles,
   Sun,
   X
 } from 'lucide-react';
@@ -61,7 +60,7 @@ const SERVICE_ACCORDION = [
     pillar: 'KELOLA_SOSMED_KONTEN' as ServicePillar,
     code: '03',
     title: 'Shooting Konten & Editing Video Pendek (Reels / TikTok)',
-    summary: 'Produksi video produk, profil usaha, atau suasana operasional—mulai dari skrip ringkas, pengambilan gambar, hingga editing rapi siap tayang.'
+    summary: 'Produksi video produk, profil usaha, atau suasana operasional, mulai dari skrip ringkas, pengambilan gambar, hingga editing rapi siap tayang.'
   },
   {
     id: 'webapp',
@@ -177,7 +176,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Usaha saya baru merintis dan belum punya logo atau foto produk, bisa dibantu?',
-    a: 'Bisa banget. Kami sering memulai dari tahap paling dasar—merapikan identitas logo dan brand kit dulu, baru bertahap ke konten sosmed, video, atau halaman penawaran.'
+    a: 'Bisa banget. Kami sering memulai dari tahap paling dasar: merapikan identitas logo dan brand kit dulu, baru bertahap ke konten sosmed, video, atau halaman penawaran.'
   },
   {
     q: 'Bagaimana alur revisi selama pengerjaan berlangsung?',
@@ -202,7 +201,7 @@ const QUICK_WA_CHIPS = [
 ];
 
 const PAS_MANIFESTO_WORDS = (
-  'Mengurus produk, stok, dan pelanggan saja sudah menyita seluruh energi— apalagi harus memikirkan desain feed, jadwal shooting video, sampai halaman link bio yang rapi setiap minggu.'
+  'Mengurus produk, stok, dan pelanggan saja sudah menyita seluruh energi, apalagi harus memikirkan desain feed, jadwal shooting video, sampai halaman link bio yang rapi setiap minggu.'
 ).split(' ');
 
 export default function LandingPage({ onNavigate }: LandingPageProps) {
@@ -215,6 +214,15 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   const [portfolioRefreshing, setPortfolioRefreshing] = useState(false);
   const [portfolioError, setPortfolioError] = useState<string | null>(null);
   const [selectedPortfolio, setSelectedPortfolio] = useState<PortfolioItem | null>(null);
+
+  useEffect(() => {
+    if (!selectedPortfolio) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedPortfolio(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedPortfolio]);
   const [openServiceId, setOpenServiceId] = useState<string>('sosmed');
   const [billingMode, setBillingMode] = useState<'RETAINER' | 'PROJECT'>('RETAINER');
   const [openFaqIdx, setOpenFaqIdx] = useState<number>(0);
@@ -433,7 +441,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               aria-label="Ganti mode terang atau gelap"
               className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full border border-light-border-subtle dark:border-dark-border-subtle hover:bg-light-interactive dark:hover:bg-dark-interactive"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {theme === 'dark' ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
             </button>
 
             <button
@@ -460,7 +468,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               onClick={() => setMobileMenuOpen((v) => !v)}
               className="lg:hidden min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full border border-light-border-subtle dark:border-dark-border-subtle"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -499,17 +507,16 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         <section id="hero" className="max-w-7xl mx-auto">
           <div className="rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft text-xs font-semibold">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Partner Kreatif UMKM &amp; Institusi · @asamediaa.id</span>
-              </div>
+              <p className="text-xs font-mono font-semibold uppercase tracking-[0.12em] text-light-primary dark:text-dark-primary">
+                Partner Kreatif UMKM &amp; Institusi · @asamediaa.id
+              </p>
 
               <h1 className="text-[42px] sm:text-6xl lg:text-[76px] font-bold leading-[0.98] tracking-[-0.05em] dot">
                 tumbuh rapi di era digital
               </h1>
 
               <p className="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary max-w-xl leading-relaxed">
-                Produk dan layananmu sudah bagus—saatnya tampilan digitalmu ikut bercerita. Kami membantu UMKM merapikan identitas brand, konten media sosial, video, hingga website dan WebApp tanpa membuatmu kewalahan.
+                Produk dan layananmu sudah bagus, saatnya tampilan digitalmu ikut bercerita. Kami membantu UMKM merapikan identitas brand, konten media sosial, video, hingga website dan WebApp tanpa membuatmu kewalahan.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -552,9 +559,13 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                       }
                     }}
                     alt="Studi Kasus UNUSA KindDaycare oleh Asa Media Digital"
+                    width={900}
+                    height={563}
+                    fetchPriority="high"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-panel-dark/85 text-white backdrop-blur-sm">
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-panel-dark/95 text-white">
                     {featuredCase?.file_id ? 'Studi Kasus Nyata' : 'Studi Kasus Pembuka · Visual Ilustrasi'}
                   </span>
                 </div>
@@ -574,7 +585,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                       aria-label="Lihat detail UNUSA KindDaycare"
                       className="min-w-[40px] min-h-[40px] rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle inline-flex items-center justify-center hover:bg-light-interactive dark:hover:bg-dark-interactive shrink-0"
                     >
-                      <ArrowUpRight className="w-4 h-4" />
+                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -708,7 +719,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               ))}
             </p>
             <p className="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary leading-relaxed max-w-3xl">
-              Asa Media Digital hadir bukan untuk menambah daftar tugasmu, melainkan menjadi partner kreatif yang bekerja dengan alur jelas—mulai dari obrolan santai, brief terstruktur, produksi tepat waktu, hingga evaluasi yang jujur.
+              Asa Media Digital hadir bukan untuk menambah daftar tugasmu, melainkan menjadi partner kreatif yang bekerja dengan alur jelas: mulai dari obrolan santai, brief terstruktur, produksi tepat waktu, hingga evaluasi yang jujur.
             </p>
           </div>
         </section>
@@ -735,7 +746,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 aria-label="Muat ulang portofolio terbaru dari database"
                 className="min-h-[40px] px-3.5 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface hover:bg-light-interactive dark:hover:bg-dark-interactive text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60 transition-colors shrink-0"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${portfolioRefreshing ? 'animate-spin text-light-primary dark:text-dark-primary' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${portfolioRefreshing ? 'animate-spin text-light-primary dark:text-dark-primary' : ''}`} aria-hidden="true" />
                 <span>{portfolioRefreshing ? 'Menyegarkan...' : 'Segarkan'}</span>
               </button>
             </div>
@@ -792,6 +803,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                           }
                         }}
                         alt={item.title}
+                        width={800}
+                        height={500}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover kelana-media-zoom"
                       />
                       <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-surface/90 text-light-text-primary">
@@ -830,6 +845,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                         <img
                           src={PLACEHOLDER_STOCK_MEDIA.portfolioSosmed}
                           alt="Ilustrasi Slot Karya Sosmed & Video"
+                          width={800}
+                          height={500}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover opacity-85"
                         />
                         <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-panel-dark/85 text-white">
@@ -856,6 +875,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                         <img
                           src={PLACEHOLDER_STOCK_MEDIA.portfolioWebApp}
                           alt="Ilustrasi Slot Karya Website & WebApp GASLY"
+                          width={800}
+                          height={500}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover opacity-85"
                         />
                         <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-panel-dark/85 text-white">
@@ -1098,7 +1121,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               </h2>
             </div>
             <span className="text-xs px-3 py-1 rounded-full bg-light-interactive dark:bg-dark-interactive text-light-text-secondary dark:text-dark-text-secondary self-start">
-              Foto Ilustrasi Sementara — Siap Ganti Foto Tim Asli
+              Foto Ilustrasi Sementara · Siap Ganti Foto Tim Asli
             </span>
           </div>
 
@@ -1125,7 +1148,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface overflow-hidden"
               >
                 <div className="relative aspect-[16/10] bg-light-panel-dark">
-                  <img src={member.img} alt={member.role} className="w-full h-full object-cover" />
+                  <img src={member.img} alt={member.role} width={640} height={400} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   <span className="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-black/70 text-white">
                     Placeholder Foto Suasana
                   </span>
@@ -1139,7 +1162,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
           </div>
         </section>
 
-        {/* 10. Cerita Klien & Wawasan UMKM (Honest Slot — Zero Fake Quotes/Stars) */}
+        {/* 10. Cerita Klien & Wawasan UMKM (Honest Slot, Zero Fake Quotes/Stars) */}
         <section id="cerita" className="kelana-reveal max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-5 rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 flex flex-col justify-between gap-5">
             <div className="space-y-3">
@@ -1152,7 +1175,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               </p>
             </div>
             <div className="rounded-xl border border-dashed border-light-border-subtle dark:border-dark-border-subtle p-4 text-xs text-light-text-secondary dark:text-dark-text-secondary">
-              [Slot Testimoni Resmi Klien — Menunggu kutipan tertulis langsung dari pihak UNUSA KindDaycare agar 100% autentik tanpa kutipan fiktif.]
+              [Slot Testimoni Resmi Klien: Menunggu kutipan tertulis langsung dari pihak UNUSA KindDaycare agar 100% autentik tanpa kutipan fiktif.]
             </div>
           </div>
 
@@ -1465,7 +1488,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 onClick={() => setSelectedPortfolio(null)}
                 className="min-w-[40px] min-h-[40px] rounded-full inline-flex items-center justify-center hover:bg-light-interactive dark:hover:bg-dark-interactive"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -1480,6 +1503,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                   e.currentTarget.src = SVG_FALLBACK_IMAGE;
                 }}
                 alt={selectedPortfolio.title}
+                width={1000}
+                height={625}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>
