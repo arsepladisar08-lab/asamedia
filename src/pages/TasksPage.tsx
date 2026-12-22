@@ -80,15 +80,21 @@ export default function TasksPage({ onNavigate }: TasksPageProps) {
     return m;
   }, [projects]);
 
-  const filteredTasks = useMemo(
-    () =>
-      tasks.filter((t) => {
-        if (filterProject !== 'ALL' && t.project_id !== filterProject) return false;
-        if (filterType !== 'ALL' && t.task_type !== filterType) return false;
-        return true;
-      }),
-    [tasks, filterProject, filterType]
-  );
+  const tasksByStage = useMemo(() => {
+    const grouped: Record<TaskStage, TaskItem[]> = {
+      BRIEF: [],
+      PRODUKSI: [],
+      REVIEW: [],
+      REVISI: [],
+      SELESAI: []
+    };
+    for (const t of tasks) {
+      if (filterProject !== 'ALL' && t.project_id !== filterProject) continue;
+      if (filterType !== 'ALL' && t.task_type !== filterType) continue;
+      grouped[t.stage]?.push(t);
+    }
+    return grouped;
+  }, [tasks, filterProject, filterType]);
 
   function openCreate() {
     setEditing(null);
@@ -264,7 +270,7 @@ export default function TasksPage({ onNavigate }: TasksPageProps) {
         {/* Desktop 5-Column Kanban (>= 1024px) */}
         <div className="hidden lg:grid lg:grid-cols-5 gap-3.5 items-start">
           {STAGES.map((st) => {
-            const colTasks = filteredTasks.filter((t) => t.stage === st);
+            const colTasks = tasksByStage[st];
             return (
               <div
                 key={st}
@@ -292,7 +298,7 @@ export default function TasksPage({ onNavigate }: TasksPageProps) {
         <div className="lg:hidden space-y-3">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {STAGES.map((st) => {
-              const count = filteredTasks.filter((t) => t.stage === st).length;
+              const count = tasksByStage[st].length;
               return (
                 <button
                   key={st}
@@ -311,7 +317,7 @@ export default function TasksPage({ onNavigate }: TasksPageProps) {
             })}
           </div>
           <div className="space-y-2.5">
-            {filteredTasks.filter((t) => t.stage === mobileStage).map(renderTaskCard)}
+            {tasksByStage[mobileStage].map(renderTaskCard)}
           </div>
         </div>
       </div>

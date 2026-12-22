@@ -21,6 +21,19 @@
   .dark :focus-visible {
     outline-color: #38BDF8;
   }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
 }
 
 /* ===== KELANA x ASA SIGNATURE ACCENTS ===== */
