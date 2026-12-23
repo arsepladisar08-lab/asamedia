@@ -83,104 +83,233 @@ const SERVICE_ACCORDION = [
     summary: 'Halaman penawaran high-conversion (AIDA+PAS), profil usaha, atau aplikasi kerja internal berbasis Google Sheets & Apps Script.'
   },
   {
+    id: 'marketplace',
+    pillar: 'KELOLA_SOSMED_KONTEN' as ServicePillar,
+    code: '05',
+    title: 'Marketplace Management (Shopee, Tokopedia & Katalog Produk)',
+    summary: 'Foto produk, desain katalog & banner e-commerce, penataan etalase, setting auto-reply, hingga optimasi deskripsi dan riset keyword SEO.'
+  },
+  {
     id: 'setup',
     pillar: 'WEB_APP_DIGITAL_SETUP' as ServicePillar,
-    code: '05',
+    code: '06',
     title: 'Setup Live Commerce, Setup Lynk.id & Kanal Digital Lainnya',
     summary: 'Penataan halaman katalog Lynk.id / bio link rapi, desain banner promo, hingga setup alur & visual siaran Live UMKM.'
   }
 ];
 
 const PRICING_PLANS = {
-  RETAINER: [
+  UMKM: [
     {
-      name: 'Paket Tumbuh',
-      subtitle: 'Kelola Sosmed Starter',
-      price: 'Mulai Rp 1,5 jt',
-      unit: '/ bulan',
-      pillar: 'KELOLA_SOSMED_KONTEN' as ServicePillar,
+      name: 'Desain Logo Paket UMKM',
+      subtitle: 'Identitas Awal Usaha',
+      price: 'Mulai Rp 300 rb',
+      unit: '/ paket',
+      pillar: 'BRANDING_DESAIN' as ServicePillar,
       highlight: false,
       features: [
-        'Perencanaan kalender konten bulanan',
-        'Desain feed / carousel & story rutin',
-        'Copywriting caption & riset hashtag',
-        'Laporan ringkas performa bulanan'
+        'Paket 1 (Rp 300 rb): 1 konsep, 2x revisi, file master lengkap',
+        'Paket 2 (Rp 500 rb): 2 konsep, filosofi, presentasi & 2 mockup',
+        'Paket 3 (Rp 800 rb): termasuk Logo Guideline & 3 mockup',
+        'Estimasi pengerjaan 7 hari kerja + sesi meeting brief'
       ]
     },
     {
-      name: 'Paket Eksis (Sosmed + Video)',
-      subtitle: 'Rekomendasi UMKM Berkembang',
-      price: 'Mulai Rp 3,2 jt',
+      name: 'Kelola Sosmed UMKM',
+      subtitle: 'Paling Diminati UMKM',
+      price: 'Mulai Rp 650 rb',
       unit: '/ bulan',
       pillar: 'KELOLA_SOSMED_KONTEN' as ServicePillar,
       highlight: true,
       features: [
-        'Semua cakupan Paket Tumbuh',
-        'Sesi shooting konten & editing Reels/TikTok',
-        'Penjadwalan tayang terkelola penuh',
-        'Evaluasi performa & revisi terukur'
+        'Opsi Feed: 12 Feed (Rp 360 rb), 24 Feed (Rp 650 rb), 30 Feed (Rp 750 rb)',
+        'Opsi Reels & Bundling: 6F+6R (Rp 750 rb) hingga 12F+12R (Rp 1,4 jt)',
+        'Sudah termasuk Caption, Content Planner, Mood Board & Upload',
+        'Free 3 Story dan ide konten bisa menyesuaikan request'
       ]
     },
     {
-      name: 'Paket Partner Penuh',
-      subtitle: 'All-in Creative & Digital',
-      price: 'Custom',
-      unit: 'sesuai scope',
-      pillar: 'BUNDLING' as ServicePillar,
-      highlight: false,
-      features: [
-        'Manajemen multi-kanal & produksi video intensif',
-        'Dukungan desain promo & kampanye berkala',
-        'Sinkronisasi Landing Page / Lynk.id / Setup Live',
-        'Prioritas koordinasi langsung bersama tim Asa'
-      ]
-    }
-  ],
-  PROJECT: [
-    {
-      name: 'Setup Digital Cepat',
-      subtitle: 'Lynk.id / Bio Link / Setup Live',
-      price: 'Mulai Rp 500 rb',
-      unit: '/ proyek',
+      name: 'Desain Satuan & Setup Digital',
+      subtitle: 'Promosi, Compro & Lynk.id',
+      price: 'Mulai Rp 50 rb',
+      unit: '/ item',
       pillar: 'WEB_APP_DIGITAL_SETUP' as ServicePillar,
       highlight: false,
       features: [
-        'Penataan halaman Lynk.id atau bio link rapi',
-        'Desain banner & katalog produk siap klik',
-        'Atau setup alur visual siaran Live UMKM',
-        'Panduan pemakaian singkat setelah selesai'
+        'Desain Media Promosi (Banner, Flyer, Poster): mulai Rp 50 rb',
+        'Desain Company Profile: mulai Rp 50 rb / halaman (file siap cetak)',
+        'Desain Merchandise: mulai Rp 75 rb (1 item + mockup)',
+        'Tersedia juga Setup Lynk.id, Bio Link & Setup Live UMKM'
+      ]
+    }
+  ],
+  BISNIS: [
+    {
+      name: 'Marketplace Management',
+      subtitle: 'Shopee & Tokopedia',
+      price: 'Mulai Rp 1 jt',
+      unit: '/ paket',
+      pillar: 'KELOLA_SOSMED_KONTEN' as ServicePillar,
+      highlight: false,
+      features: [
+        'Paket Basic (Rp 1 jt): maks 10 SKU, foto produk, katalog, etalase & auto-reply',
+        'Paket Premium (Rp 4 jt): maks 30 SKU + banner e-commerce',
+        'Optimasi deskripsi toko & caption SEO friendly',
+        'Riset keyword marketplace untuk mendorong visibilitas produk'
       ]
     },
     {
-      name: 'Brand Identity & Brand Kit',
-      subtitle: 'Wajah Usaha yang Mudah Dikenali',
-      price: 'Mulai Rp 1,5 jt',
-      unit: '/ proyek',
-      pillar: 'BRANDING_DESAIN' as ServicePillar,
+      name: 'Sosmed Management Superior',
+      subtitle: 'Skala Bisnis & Institusi',
+      price: 'Rp 3,35 jt',
+      unit: '/ paket',
+      pillar: 'KELOLA_SOSMED_KONTEN' as ServicePillar,
       highlight: true,
       features: [
-        'Desain logo utama + filosofi brand',
-        'Panduan palet warna & tipografi',
-        'Aset profil sosmed & stationery dasar',
-        'File master siap cetak & siap pakai digital'
+        'Superior (Rp 3,35 jt): 10 Feed, 10 Story, 3 Reels + foto produk',
+        'Tersedia Deluxe (Rp 4,15 jt · 7 Reels) & Suite (Rp 5,75 jt · 10 Reels + 1 Ads)',
+        'Content Planner, copywriting caption & admin posting penuh',
+        'Revisi minor 2x dan bonus cover highlight Instagram'
+      ]
+    },
+    {
+      name: 'Branding & Company Profile',
+      subtitle: 'Korporat & Rebranding',
+      price: 'Mulai Rp 2,3 jt',
+      unit: '/ proyek',
+      pillar: 'BRANDING_DESAIN' as ServicePillar,
+      highlight: false,
+      features: [
+        'Logo Design Package (Rp 2,3 jt): 2 proposal konsep, 2 alternatif, mini guideline',
+        'All-in Logo + Company Profile 12 halaman + moodboard (Rp 6 jt)',
+        'All Design Needed (menu, brosur, booklet, kartu nama): mulai Rp 150 rb',
+        'File digital master siap pakai (opsi cetak sesuai permintaan)'
+      ]
+    }
+  ],
+  DIGITAL: [
+    {
+      name: 'Editing Video Konten',
+      subtitle: 'Reels, TikTok & Compro',
+      price: 'Mulai Rp 200 rb',
+      unit: '/ video',
+      pillar: 'KELOLA_SOSMED_KONTEN' as ServicePillar,
+      highlight: false,
+      features: [
+        'Short Video 30 detik sampai 2 menit (Reels/TikTok/Shorts): mulai Rp 200 rb',
+        'Long Video 2 sampai 5 menit (Company Profile, Motion): mulai Rp 950 rb',
+        'Mendukung format vertikal maupun horizontal (material dari klien)',
+        'Tersedia paket tambahan sesi shooting langsung sesuai jadwal'
       ]
     },
     {
       name: 'Website, Landing Page & WebApp',
       subtitle: 'Kolaborasi GASLY',
-      price: 'Mulai Rp 2,5 jt',
+      price: 'Mulai Rp 1,5 jt',
       unit: '/ proyek',
       pillar: 'WEB_APP_DIGITAL_SETUP' as ServicePillar,
+      highlight: true,
+      features: [
+        'Landing Page AIDA+PAS mobile-first dan website profil usaha',
+        'WebApp operasional bisnis berbasis Google Sheets & Apps Script',
+        'Terhubung ke form prospek dan alur konfirmasi WhatsApp otomatis',
+        'Dibantu deployment hingga online rapi seperti asamedia.pages.dev'
+      ]
+    },
+    {
+      name: 'Partner Kreatif Custom',
+      subtitle: 'All-in Sesuai Target Usaha',
+      price: 'Custom',
+      unit: 'sesuai scope',
+      pillar: 'BUNDLING' as ServicePillar,
       highlight: false,
       features: [
-        'Landing Page AIDA+PAS mobile-first',
-        'Atau WebApp manajemen operasional Google Sheets',
-        'Terhubung tombol WhatsApp & form prospek',
-        'Bantuan deploy hingga siap online'
+        'Kombinasi fleksibel Branding, Sosmed, Video, Marketplace & WebApp',
+        'Cocok untuk peluncuran brand baru atau program kemitraan',
+        'Pendampingan koordinasi langsung dan evaluasi berkala',
+        'Estimasi disusun transparan setelah sesi diskusi kebutuhan'
       ]
     }
   ]
 };
+
+interface VerifiedCaseItem extends PortfolioItem {
+  localImage?: string;
+}
+
+const VERIFIED_CLIENT_CASES: VerifiedCaseItem[] = [
+  {
+    id: 'local-unusa',
+    client_name: 'UNUSA KindDaycare, Moms & Baby Spa',
+    title: 'Identitas Logo, Stationery Lengkap & Feed Instagram',
+    category: 'BRANDING_DESAIN',
+    summary: 'Pengasuhan dan perawatan berbasis keilmuan dengan fokus tumbuh kembang anak dan kesehatan ibu. Membangun identitas visual hangat sekaligus rapi di materi cetak dan Instagram.',
+    challenge: 'Menyatukan citra layanan pengasuhan berbasis keilmuan yang terpercaya dengan nuansa visual yang ramah bagi orang tua dan anak.',
+    solution: 'Merancang logo utama beserta filosofi, paket stationery lengkap (kop surat, map, kartu nama, amplop), dan sistem desain feed edukasi Instagram @unusakinddaycare.id.',
+    deliverables: 'Logo + Filosofi, Stationery Kit, Template & Desain Feed Instagram',
+    file_id: '',
+    file_url: '',
+    is_featured: true,
+    display_order: 1,
+    localImage: '/media/portfolio/unusa-kinddaycare.jpg',
+    status: 'PUBLISHED',
+    created_at: '2025-01-01',
+    updated_at: '2025-01-01'
+  },
+  {
+    id: 'local-semerbaktea',
+    client_name: 'SemerbakTea',
+    title: 'Materi Promosi Kemitraan & Konten Media Sosial',
+    category: 'KELOLA_SOSMED_KONTEN',
+    summary: 'Brand minuman teh kemitraan "Teh Satu Kali Penyaringan". Merancang poster promo paket kemitraan (Starter & Ekonomis) serta konten informasi di @semerbaktea_official.',
+    challenge: 'Menyampaikan rincian peralatan, bahan baku ratusan porsi, dan promo cashback paket kemitraan secara padat namun tetap mudah dibaca di layar HP.',
+    solution: 'Menyusun visual poster promosi berhierarki kontras tinggi dengan warna segar khas teh serta carousel langkah mudah bergabung untuk Instagram & TikTok.',
+    deliverables: 'Poster Promo Paket Kemitraan, Carousel Edukasi Sosmed, Desain Feed @semerbaktea_official',
+    file_id: '',
+    file_url: '',
+    is_featured: false,
+    display_order: 2,
+    localImage: '/media/portfolio/semerbaktea-starter.jpg',
+    status: 'PUBLISHED',
+    created_at: '2025-01-01',
+    updated_at: '2025-01-01'
+  },
+  {
+    id: 'local-sekolah-sdm',
+    client_name: 'Sekolah SDM Indonesia',
+    title: 'Desain Banner Web & Materi Program Training HRD',
+    category: 'BRANDING_DESAIN',
+    summary: 'Pusat pelatihan pengembangan diri (People Development) dan organisasi (Organization Development). Visualisasi hero banner web untuk program Training HRD for School.',
+    challenge: 'Menyajikan informasi program pelatihan manajemen SDM untuk sekolah, kampus, dan yayasan secara profesional dan langsung terbaca di halaman utama.',
+    solution: 'Merancang hero visual bersih dengan penekanan tipografi tegas, struktur value proposition (Educate, Expose, Engage, Experiences), dan kontak yang jelas.',
+    deliverables: 'Hero Banner Website & Materi Visual Program Pelatihan',
+    file_id: '',
+    file_url: '',
+    is_featured: false,
+    display_order: 3,
+    localImage: '/media/portfolio/sekolah-sdm-indonesia.jpg',
+    status: 'PUBLISHED',
+    created_at: '2025-01-01',
+    updated_at: '2025-01-01'
+  },
+  {
+    id: 'local-aqlc',
+    client_name: 'AQLC',
+    title: 'Media Konten Promosi & Setup Akun Media Sosial',
+    category: 'KELOLA_SOSMED_KONTEN',
+    summary: 'Pendampingan awal kanal digital AQLC meliputi penataan profil akun media sosial agar rapi serta produksi materi konten promosi yang konsisten.',
+    challenge: 'Menyiapkan fondasi akun media sosial dan tampilan konten promosi yang seragam agar audiens langsung menangkap pesan utama lembaga.',
+    solution: 'Melakukan setup struktur akun media sosial (bio, tampilan profil, alur konten) disertai perancangan aset visual promosi siap tayang.',
+    deliverables: 'Setup Akun Media Sosial & Desain Media Konten Promosi',
+    file_id: '',
+    file_url: '',
+    is_featured: false,
+    display_order: 4,
+    status: 'PUBLISHED',
+    created_at: '2025-12-01',
+    updated_at: '2025-12-01'
+  }
+];
 
 const FAQ_ITEMS = [
   {
@@ -251,7 +380,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   const [portfolioLoading, setPortfolioLoading] = useState(true);
   const [portfolioRefreshing, setPortfolioRefreshing] = useState(false);
   const [portfolioError, setPortfolioError] = useState<string | null>(null);
-  const [selectedPortfolio, setSelectedPortfolio] = useState<PortfolioItem | null>(null);
+  const [selectedPortfolio, setSelectedPortfolio] = useState<VerifiedCaseItem | null>(null);
 
   useEffect(() => {
     if (!selectedPortfolio) return;
@@ -262,7 +391,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedPortfolio]);
   const [openServiceId, setOpenServiceId] = useState<string>('sosmed');
-  const [billingMode, setBillingMode] = useState<'RETAINER' | 'PROJECT'>('RETAINER');
+  const [billingMode, setBillingMode] = useState<'UMKM' | 'BISNIS' | 'DIGITAL'>('UMKM');
   const [openFaqIdx, setOpenFaqIdx] = useState<number>(0);
   const [isScrolled, setIsScrolled] = useState(false);
   const [inkLitCount, setInkLitCount] = useState<number>(PAS_MANIFESTO_WORDS.length);
@@ -284,7 +413,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   const [activeCtaPreset, setActiveCtaPreset] = useState<CtaPresetContext | null>(null);
   const [waModalOpen, setWaModalOpen] = useState(false);
   const [formHighlight, setFormHighlight] = useState(false);
-  const [heroMediaMode, setHeroMediaMode] = useState<'VIDEO' | 'PHOTO'>('VIDEO');
+  const [heroMediaMode, setHeroMediaMode] = useState<'VIDEO' | 'PHOTO'>('PHOTO');
   const [heroVideoPlaying, setHeroVideoPlaying] = useState(true);
   const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const heroMediaBoxRef = useRef<HTMLDivElement | null>(null);
@@ -662,7 +791,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                     <video
                       ref={heroVideoRef}
                       src="/media/asa-showreel-preview.mp4"
-                      poster={PLACEHOLDER_STOCK_MEDIA.portfolioBranding}
+                      poster="/media/portfolio/unusa-kinddaycare.jpg"
                       width={900}
                       height={563}
                       muted
@@ -678,7 +807,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                       src={
                         featuredCase?.file_id
                           ? driveImageUrl(featuredCase.file_id, 900)
-                          : PLACEHOLDER_STOCK_MEDIA.portfolioBranding
+                          : '/media/portfolio/unusa-kinddaycare.jpg'
                       }
                       onError={(e) => {
                         const img = e.currentTarget;
@@ -698,11 +827,9 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                     />
                   )}
                   <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-panel-dark/95 text-white">
-                    {featuredCase?.file_id
-                      ? 'Studi Kasus Nyata'
-                      : heroMediaMode === 'VIDEO'
-                        ? 'Showreel Preview · Siap Ganti Video Asli'
-                        : 'Studi Kasus Pembuka · Visual Ilustrasi'}
+                    {heroMediaMode === 'VIDEO' && !featuredCase?.file_id
+                      ? 'Showreel Preview · Siap Ganti Video Asli'
+                      : 'Studi Kasus Nyata · UNUSA KindDaycare'}
                   </span>
                   {!featuredCase?.file_id && (
                     <div className="absolute bottom-3 right-3 flex items-center gap-1.5">
@@ -733,16 +860,16 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-mono text-light-primary dark:text-dark-primary font-semibold">
-                      UNUSA KindDaycare
+                      UNUSA KindDaycare, Moms &amp; Baby Spa
                     </p>
                     <h2 className="text-base font-semibold mt-0.5">
                       Logo + Filosofi, Stationery &amp; Feed Instagram
                     </h2>
                   </div>
-                  {featuredCase && (
+                  {(
                     <button
                       type="button"
-                      onClick={() => setSelectedPortfolio(featuredCase)}
+                      onClick={() => setSelectedPortfolio(featuredCase || VERIFIED_CLIENT_CASES[0])}
                       aria-label="Lihat detail UNUSA KindDaycare"
                       className="min-w-[40px] min-h-[40px] rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle inline-flex items-center justify-center hover:bg-light-interactive dark:hover:bg-dark-interactive shrink-0"
                     >
@@ -918,7 +1045,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary max-w-sm">
-                Karya terbit dimuat langsung dari Google Sheets; slot tambahan bertanda ilustrasi siap diganti.
+                Menampilkan karya nyata klien Asa Media Digital (UNUSA KindDaycare, SemerbakTea, Sekolah SDM Indonesia, dan AQLC) yang tersinkron dengan Google Sheets.
               </p>
               <button
                 type="button"
@@ -1017,70 +1144,60 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 </article>
               ))}
 
-              {/* Labeled Free-Stock Placeholder Slots (Gate W-10) when < 3 published items */}
-              {portfolioItems.length < 3 && (
-                <>
-                  <article className="rounded-card border border-dashed border-light-border-subtle dark:border-dark-border-subtle bg-light-surface/70 dark:bg-dark-surface/70 overflow-hidden flex flex-col justify-between">
-                    <div>
-                      <div className="relative aspect-[16/10] bg-light-panel-dark overflow-hidden">
+              {/* Verified Real Client Portfolio Cards (UNUSA, SemerbakTea, Sekolah SDM, AQLC) */}
+              {VERIFIED_CLIENT_CASES.filter(
+                (vc) => !portfolioItems.some((pi) => pi.client_name.toLowerCase().includes(vc.client_name.split(' ')[0].toLowerCase()))
+              ).map((vc, vIdx) => (
+                <article
+                  key={vc.id}
+                  style={{ '--stagger-i': vIdx } as React.CSSProperties}
+                  className="asa-stagger-item group kelana-card-hover rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface overflow-hidden flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="relative aspect-[16/10] bg-light-panel-dark overflow-hidden">
+                      {vc.localImage ? (
                         <img
-                          src={PLACEHOLDER_STOCK_MEDIA.portfolioSosmed}
-                          alt="Ilustrasi Slot Karya Sosmed & Video"
+                          src={vc.localImage}
+                          alt={`${vc.client_name} - ${vc.title}`}
                           width={800}
                           height={500}
                           loading="lazy"
                           decoding="async"
-                          className="w-full h-full object-cover opacity-85"
+                          className="w-full h-full object-cover kelana-media-zoom"
                         />
-                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-panel-dark/85 text-white">
-                          Placeholder · Ilustrasi Stok Gratis
-                        </span>
-                      </div>
-                      <div className="p-5 space-y-2">
-                        <p className="text-xs font-mono text-light-text-secondary dark:text-dark-text-secondary">
-                          Slot Karya Sosmed &amp; Video
-                        </p>
-                        <h3 className="text-lg font-bold leading-snug">
-                          Kampanye Konten &amp; Video UMKM
-                        </h3>
-                        <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
-                          Slot ini otomatis terisi saat admin menerbitkan karya shooting &amp; manajemen sosmed baru melalui Portal Tim.
-                        </p>
-                      </div>
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-light-panel-dark to-[#1D3B66] text-white">
+                          <span className="font-mono text-xs uppercase tracking-[0.2em] text-dark-primary">Klien Aktif</span>
+                          <span className="text-2xl font-bold tracking-tight mt-1">{vc.client_name}</span>
+                          <span className="text-[11px] text-slate-300 mt-1">Aset Visual Segera Diunggah</span>
+                        </div>
+                      )}
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-surface/95 text-light-text-primary">
+                        {SERVICE_PILLAR_LABELS[vc.category] || vc.category}
+                      </span>
                     </div>
-                  </article>
-
-                  <article className="rounded-card border border-dashed border-light-border-subtle dark:border-dark-border-subtle bg-light-surface/70 dark:bg-dark-surface/70 overflow-hidden flex flex-col justify-between">
-                    <div>
-                      <div className="relative aspect-[16/10] bg-light-panel-dark overflow-hidden">
-                        <img
-                          src={PLACEHOLDER_STOCK_MEDIA.portfolioWebApp}
-                          alt="Ilustrasi Slot Karya Website & WebApp GASLY"
-                          width={800}
-                          height={500}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover opacity-85"
-                        />
-                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-panel-dark/85 text-white">
-                          Placeholder · Ilustrasi Stok Gratis
-                        </span>
-                      </div>
-                      <div className="p-5 space-y-2">
-                        <p className="text-xs font-mono text-light-text-secondary dark:text-dark-text-secondary">
-                          Slot Karya Website &amp; WebApp (GASLY)
-                        </p>
-                        <h3 className="text-lg font-bold leading-snug">
-                          Landing Page &amp; Sistem Operasional UMKM
-                        </h3>
-                        <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
-                          Slot showcase untuk proyek website, landing page, setup Lynk.id, dan WebApp kolaborasi GASLY.
-                        </p>
-                      </div>
+                    <div className="p-5 space-y-2">
+                      <p className="text-xs font-mono font-semibold text-light-primary dark:text-dark-primary">
+                        {vc.client_name}
+                      </p>
+                      <h3 className="text-lg font-bold leading-snug">{vc.title}</h3>
+                      <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary line-clamp-3">
+                        {vc.summary}
+                      </p>
                     </div>
-                  </article>
-                </>
-              )}
+                  </div>
+                  <div className="px-5 pb-5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPortfolio(vc)}
+                      className="asa-icon-react inline-flex items-center gap-1.5 min-h-[40px] text-sm font-semibold text-light-primary dark:text-dark-primary hover:underline"
+                    >
+                      <span>Lihat Detail Studi Kasus</span>
+                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              ))}
             </div>
           )}
         </section>
@@ -1163,34 +1280,30 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             <div
               role="tablist"
               aria-label="Mode paket layanan"
-              className="inline-flex p-1.5 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface self-start"
+              className="inline-flex flex-wrap p-1.5 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface self-start gap-1"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={billingMode === 'RETAINER'}
-                onClick={() => setBillingMode('RETAINER')}
-                className={`min-h-[40px] px-5 rounded-full text-sm font-semibold transition-colors ${
-                  billingMode === 'RETAINER'
-                    ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                    : 'text-light-text-secondary dark:text-dark-text-secondary'
-                }`}
-              >
-                Retainer Bulanan
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={billingMode === 'PROJECT'}
-                onClick={() => setBillingMode('PROJECT')}
-                className={`min-h-[40px] px-5 rounded-full text-sm font-semibold transition-colors ${
-                  billingMode === 'PROJECT'
-                    ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                    : 'text-light-text-secondary dark:text-dark-text-secondary'
-                }`}
-              >
-                Proyek Satuan
-              </button>
+              {(
+                [
+                  { id: 'UMKM', label: 'Paket UMKM' },
+                  { id: 'BISNIS', label: 'Bisnis & Marketplace' },
+                  { id: 'DIGITAL', label: 'Video & WebApp' }
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={billingMode === tab.id}
+                  onClick={() => setBillingMode(tab.id)}
+                  className={`min-h-[40px] px-4 sm:px-5 rounded-full text-xs sm:text-sm font-semibold transition-colors ${
+                    billingMode === tab.id
+                      ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                      : 'text-light-text-secondary dark:text-dark-text-secondary hover:text-light-text-primary dark:hover:text-dark-text-primary'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -1246,7 +1359,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                   type="button"
                   onClick={() =>
                     triggerCtaPreset({
-                      sourceLabel: `Paket ${billingMode === 'RETAINER' ? 'Bulanan' : 'Satuan'} · ${plan.name}`,
+                      sourceLabel: `Paket ${billingMode === 'UMKM' ? 'UMKM' : billingMode === 'BISNIS' ? 'Bisnis' : 'Video & WebApp'} · ${plan.name}`,
                       pillar: plan.pillar,
                       packageName: `${plan.name} (${plan.price} ${plan.unit})`,
                       greetingLine: `Halo Asa Media Digital, saya tertarik memilih ${plan.name} untuk usaha kami.`,
@@ -1328,54 +1441,65 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
           </div>
         </section>
 
-        {/* 9. Tim & Ruang Kerja (Placeholder Foto Stok Gratis Terlabel) */}
-        <section id="tim" className="kelana-reveal max-w-7xl mx-auto space-y-6">
+        {/* 9. Core Values ASA (Tim inti disembunyikan sementara sesuai penyesuaian) */}
+        <section id="nilai" className="kelana-reveal max-w-7xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
-                Di Balik Asa Media Digital
+                Empowering Digital Growth · Creating Kindness Forever
               </p>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
-                Kolaborasi tim kreatif &amp; teknis
+                <MaskedSlideText>Tiga nilai inti di balik setiap karya</MaskedSlideText>
               </h2>
             </div>
-            <span className="text-xs px-3 py-1 rounded-full bg-light-interactive dark:bg-dark-interactive text-light-text-secondary dark:text-dark-text-secondary self-start">
-              Foto Ilustrasi Sementara · Siap Ganti Foto Tim Asli
-            </span>
+            <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary max-w-md">
+              Menggabungkan inovasi digital dan strategi pemasaran konvensional yang berpihak pada pertumbuhan UMKM.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
               {
-                role: 'Brand & Creative Lead',
-                desc: 'Merumuskan arah visual, filosofi logo, dan konsistensi identitas usaha.',
-                img: PLACEHOLDER_STOCK_MEDIA.teamBrand
+                code: 'A',
+                title: 'Agile',
+                subtitle: 'Kelincahan dalam berpikir dan bertindak',
+                traits: ['Kecepatan (Fast)', 'Kesesuaian (Adaptif)', 'Keluwesan (Fleksibel)']
               },
               {
-                role: 'Social Media & Video Production',
-                desc: 'Mengelola kalender konten, sesi shooting produk, serta editing video pendek.',
-                img: PLACEHOLDER_STOCK_MEDIA.teamVideo
+                code: 'S',
+                title: 'Synergy',
+                subtitle: 'Keseimbangan harmonis untuk hasil optimal',
+                traits: ['Kepercayaan (Trust)', 'Keterbukaan (Transparansi)', 'Keterpaduan (Kohesif)']
               },
               {
-                role: 'WebApp & Digital Setup (Partner GASLY)',
-                desc: 'Membangun landing page, website profil, WebApp operasional, dan setup Lynk.id.',
-                img: PLACEHOLDER_STOCK_MEDIA.teamWeb
+                code: 'A',
+                title: 'Achieve',
+                subtitle: 'Stamina tinggi dalam meraih prestasi bersama klien',
+                traits: ['Kegairahan (Antusias)', 'Ketahanan (Resilience)', 'Konsisten (Istiqomah)']
               }
-            ].map((member) => (
+            ].map((val, idx) => (
               <div
-                key={member.role}
-                className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface overflow-hidden"
+                key={val.title}
+                style={{ '--stagger-i': idx } as React.CSSProperties}
+                className="asa-stagger-item kelana-card-hover rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 space-y-4"
               >
-                <div className="relative aspect-[16/10] bg-light-panel-dark">
-                  <img src={member.img} alt={member.role} width={640} height={400} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                  <span className="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-black/70 text-white">
-                    Placeholder Foto Suasana
+                <div className="flex items-center gap-3">
+                  <span className="w-11 h-11 rounded-2xl bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft font-mono text-lg font-bold inline-flex items-center justify-center">
+                    {val.code}
                   </span>
+                  <div>
+                    <h3 className="text-xl font-bold tracking-tight">{val.title}</h3>
+                    <p className="text-xs text-light-text-secondary dark:text-dark-text-secondary">{val.subtitle}</p>
+                  </div>
                 </div>
-                <div className="p-5 space-y-1.5">
-                  <h3 className="text-base font-bold">{member.role}</h3>
-                  <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary">{member.desc}</p>
-                </div>
+                <ul className="space-y-2 pt-3 border-t border-light-border-subtle dark:border-dark-border-subtle">
+                  {val.traits.map((tr) => (
+                    <li key={tr} className="flex items-center gap-2 text-sm font-medium">
+                      <Check className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true" />
+                      <span>{tr}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
@@ -1506,14 +1630,26 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
               <div className="pt-5 border-t border-white/10 space-y-2 text-xs text-slate-300">
                 <p className="font-mono text-dark-primary">WhatsApp: +62 858-6502-7189</p>
-                <a
-                  href="https://www.instagram.com/asamediaa.id"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-white"
-                >
-                  <Instagram className="w-4 h-4" /> @asamediaa.id
-                </a>
+                <p>Email: asamedia.id@gmail.com</p>
+                <p>Alamat: Wage, Taman, Kab. Sidoarjo 61257</p>
+                <div className="flex flex-wrap items-center gap-4 pt-1">
+                  <a
+                    href="https://www.instagram.com/asamediaa.id"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 hover:text-white"
+                  >
+                    <Instagram className="w-4 h-4" aria-hidden="true" /> @asamediaa.id
+                  </a>
+                  <a
+                    href="https://asamedia.pages.dev"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono hover:text-white underline underline-offset-2"
+                  >
+                    asamedia.pages.dev
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -1670,14 +1806,22 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
       <footer className="px-3 sm:px-6 pb-8 pt-6">
         <div className="max-w-7xl mx-auto rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 sm:p-10 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
           <div>
-            <p className="text-4xl sm:text-6xl font-bold tracking-tight dot">asa media</p>
+            <p className="text-4xl sm:text-6xl font-bold tracking-tight dot">
+              <LetterWaveText text="asa media" />
+            </p>
             <p className="text-xs text-light-text-secondary dark:text-dark-text-secondary mt-2">
-              Asa Media Digital · Partner Kreatif UMKM &amp; Institusi
+              Asa Media Digital · Empowering Digital Growth · Wage, Taman, Sidoarjo 61257
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
+            <a href="https://asamedia.pages.dev" target="_blank" rel="noreferrer" className="font-mono hover:underline">
+              asamedia.pages.dev
+            </a>
+            <a href="mailto:asamedia.id@gmail.com" className="hover:underline">
+              asamedia.id@gmail.com
+            </a>
             <a href="https://www.instagram.com/asamediaa.id" target="_blank" rel="noreferrer" className="hover:underline">
-              Instagram @asamediaa.id
+              @asamediaa.id
             </a>
             <a href={`https://wa.me/${WHATSAPP_ADMIN}`} target="_blank" rel="noreferrer" className="hover:underline">
               WhatsApp
@@ -1722,7 +1866,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 src={
                   selectedPortfolio.file_id
                     ? driveImageUrl(selectedPortfolio.file_id, 1000)
-                    : PLACEHOLDER_STOCK_MEDIA.portfolioBranding
+                    : selectedPortfolio.localImage || '/media/portfolio/unusa-kinddaycare.jpg'
                 }
                 onError={(e) => {
                   e.currentTarget.src = SVG_FALLBACK_IMAGE;

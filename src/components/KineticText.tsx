@@ -242,14 +242,15 @@ export function LetterWaveText({
 
 /* 7. Honest Infinite Ecosystem & Client Marquee */
 const MARQUEE_ITEMS = [
-  { label: 'UNUSA KindDaycare', tag: 'Klien Nyata' },
+  { label: 'UNUSA KindDaycare', tag: 'Klien' },
+  { label: 'SemerbakTea', tag: 'Klien' },
+  { label: 'Sekolah SDM Indonesia', tag: 'Klien' },
+  { label: 'AQLC', tag: 'Klien' },
   { label: 'Kolaborasi GASLY', tag: 'WebApp Partner' },
-  { label: 'Brand Identity & Filosofi', tag: 'Pilar 01' },
-  { label: 'Instagram & TikTok', tag: 'Kanal Konten' },
-  { label: 'Shooting & Reels Editing', tag: 'Pilar 02' },
-  { label: 'Google Sheets WebApp', tag: 'Pilar 03' },
-  { label: 'Lynk.id & Bio Storefront', tag: 'Digital Setup' },
-  { label: 'Setup Live UMKM', tag: 'Live Commerce' }
+  { label: 'Brand Identity & Logo', tag: 'Branding' },
+  { label: 'Sosmed & Video Reels', tag: 'Konten' },
+  { label: 'Marketplace Management', tag: 'Shopee & Tokopedia' },
+  { label: 'Lynk.id & Setup Live', tag: 'Digital Setup' }
 ];
 
 export function InfiniteEcosystemMarquee() {
