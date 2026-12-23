@@ -111,7 +111,7 @@ export function WhatsAppPreviewModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="asa-modal-panel w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-5 sm:p-7 space-y-5 shadow-2xl">
+      <div data-lenis-prevent className="asa-modal-panel w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-5 sm:p-7 space-y-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
             <p className="text-[11px] font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">

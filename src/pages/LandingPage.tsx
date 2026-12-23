@@ -22,6 +22,15 @@ import {
   X
 } from 'lucide-react';
 import { PillarEditorialGraphic, WorkflowTrackGraphic } from '../components/EditorialGraphics';
+import {
+  CountUpNumber,
+  InfiniteEcosystemMarquee,
+  LetterWaveText,
+  MarkerHighlight,
+  MaskedSlideText,
+  RiseSquiggleText,
+  TypewriterPhrase
+} from '../components/KineticText';
 import { WhatsAppPreviewModal, type CtaPresetContext } from '../components/WhatsAppPreviewModal';
 import { useTheme } from '../contexts/ThemeContext';
 import { useToast } from '../contexts/ToastContext';
@@ -280,6 +289,13 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const heroMediaBoxRef = useRef<HTMLDivElement | null>(null);
 
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (selectedPortfolio || waModalOpen) lenis.stop();
+    else lenis.start();
+  }, [selectedPortfolio, waModalOpen]);
+
   // Lenis Smooth Scroll + Kelana Scroll-Driven Stack (Progress, PAS Ink Reveal, Sticky Folder Depth)
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -360,8 +376,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      syncTouch: true,
+      syncTouchLerp: 0.085,
       wheelMultiplier: 1.0,
-      touchMultiplier: 1.6
+      touchMultiplier: 1.5
     });
     lenisRef.current = lenis;
     lenis.on('scroll', updateScrollEffects);
@@ -495,8 +513,8 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
       {/* 1. Floating Sticky Navbar */}
       <header className="sticky top-0 z-30 px-3 sm:px-6 pt-3">
         <div className={`max-w-7xl mx-auto rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md px-4 sm:px-6 h-16 flex items-center justify-between gap-3 transition-all duration-300 ${isScrolled ? 'shadow-lg border-light-primary/25 dark:border-dark-primary/25' : 'shadow-sm'}`}>
-          <a href="#hero" className="text-xl sm:text-2xl font-bold tracking-tight dot">
-            asa media
+          <a href="#hero" onClick={(e) => { e.preventDefault(); scrollToSection('#hero'); }} className="text-xl sm:text-2xl font-bold tracking-tight dot">
+            <LetterWaveText text="asa media" />
           </a>
 
           <nav aria-label="Navigasi Utama" className="hidden lg:flex items-center gap-6 text-sm font-medium text-light-text-secondary dark:text-dark-text-secondary">
@@ -595,6 +613,14 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               <h1 className="text-[42px] sm:text-6xl lg:text-[76px] font-bold leading-[0.98] tracking-[-0.05em] dot">
                 tumbuh rapi di era digital
               </h1>
+
+              <p className="text-sm sm:text-base font-medium text-light-text-primary dark:text-dark-text-primary">
+                Fokus kami membantu UMKM di bidang{' '}
+                <TypewriterPhrase
+                  phrases={['Brand Identity', 'Konten Sosmed', 'Video Reels', 'WebApp GASLY']}
+                  className="font-bold text-light-primary dark:text-dark-primary"
+                />
+              </p>
 
               <p className="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary max-w-xl leading-relaxed">
                 Produk dan layananmu sudah bagus, saatnya tampilan digitalmu ikut bercerita. Kami membantu UMKM merapikan identitas brand, konten media sosial, video, hingga website dan WebApp tanpa membuatmu kewalahan.
@@ -729,6 +755,9 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
           </div>
         </section>
 
+        {/* 2B. Honest Infinite Ecosystem & Client Marquee */}
+        <InfiniteEcosystemMarquee />
+
         {/* 3. Sticky 3-Folder Pillars (.folders) */}
         <section id="pilar" className="max-w-7xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -737,7 +766,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 3 Pilar Layanan Inti
               </p>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
-                Tiga map kerja yang saling melengkapi
+                <MaskedSlideText>Tiga map kerja yang saling melengkapi</MaskedSlideText>
               </h2>
             </div>
             <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary max-w-md">
@@ -870,7 +899,8 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               ))}
             </p>
             <p className="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary leading-relaxed max-w-3xl">
-              Asa Media Digital hadir bukan untuk menambah daftar tugasmu, melainkan menjadi partner kreatif yang bekerja dengan alur jelas: mulai dari obrolan santai, brief terstruktur, produksi tepat waktu, hingga evaluasi yang jujur.
+              Asa Media Digital hadir bukan untuk menambah daftar tugasmu, melainkan menjadi partner kreatif yang bekerja dengan{' '}
+              <MarkerHighlight>alur jelas</MarkerHighlight>: mulai dari obrolan santai, brief terstruktur, produksi tepat waktu, hingga evaluasi yang jujur.
             </p>
           </div>
         </section>
@@ -1165,10 +1195,11 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
           </div>
 
           <div key={billingMode} className="grid grid-cols-1 md:grid-cols-3 gap-5 kelana-fade-swap">
-            {PRICING_PLANS[billingMode].map((plan) => (
+            {PRICING_PLANS[billingMode].map((plan, pIdx) => (
               <article
                 key={plan.name}
-                className={`kelana-card-hover rounded-frame p-6 sm:p-7 border flex flex-col justify-between gap-6 ${
+                style={{ '--stagger-i': pIdx } as React.CSSProperties}
+                className={`asa-stagger-item kelana-card-hover rounded-frame p-6 sm:p-7 border flex flex-col justify-between gap-6 ${
                   plan.highlight
                     ? 'bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark border-light-panel-dark dark:border-dark-primary/40 shadow-xl'
                     : 'bg-light-surface dark:bg-dark-surface border-light-border-subtle dark:border-dark-border-subtle'
@@ -1236,7 +1267,9 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
           </div>
 
           <p className="text-xs text-center text-light-text-secondary dark:text-dark-text-secondary">
-            Catatan Transparansi: Seluruh nominal di atas adalah estimasi awal (fleksibel) dan dapat disesuaikan dengan kebutuhan serta skala UMKM saat konsultasi gratis.
+            Catatan Transparansi: Seluruh nominal di atas adalah estimasi awal yang{' '}
+            <RiseSquiggleText>fleksibel</RiseSquiggleText>{' '}
+            dan dapat disesuaikan dengan kebutuhan serta skala UMKM saat konsultasi gratis.
           </p>
         </section>
 
@@ -1247,7 +1280,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               Cara Kami Bekerja
             </p>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
-              Empat langkah sederhana dari obrolan hingga tayang
+              <MaskedSlideText>Empat langkah sederhana dari obrolan hingga tayang</MaskedSlideText>
             </h2>
           </div>
 
@@ -1259,14 +1292,37 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               { no: '02', title: 'Rencana & Brief', desc: 'Kami susun ruang lingkup, estimasi waktu, dan daftar deliverables agar ekspektasi jelas sejak awal.' },
               { no: '03', title: 'Produksi & Review', desc: 'Tim mengerjakan desain, konten, video, atau WebApp dengan progres terpantau dan ruang revisi terarah.' },
               { no: '04', title: 'Tayang Rapi & Evaluasi', desc: 'Aset siap pakai diserahkan rapi lewat Google Drive dan dievaluasi bersama untuk langkah berikutnya.' }
-            ].map((s) => (
+            ].map((s, sIdx) => (
               <div
                 key={s.no}
-                className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 space-y-3"
+                style={{ '--stagger-i': sIdx } as React.CSSProperties}
+                className="asa-stagger-item kelana-card-hover rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 space-y-3"
               >
                 <span className="font-mono text-sm font-bold text-light-primary dark:text-dark-primary">{s.no}</span>
                 <h3 className="text-lg font-bold">{s.title}</h3>
                 <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Factual Asa Media Process Counter Strip (Zero Fake Metrics) */}
+          <div className="grid grid-cols-3 gap-3 sm:gap-4 pt-2">
+            {[
+              { target: 3, suffix: ' Pilar', label: 'Branding, Konten & WebApp' },
+              { target: 4, suffix: ' Langkah', label: 'Alur dari Obrolan ke Tayang' },
+              { target: 5, suffix: ' Tahap', label: 'Pelacakan Revisi Terstruktur' }
+            ].map((stat, idx) => (
+              <div
+                key={stat.label}
+                style={{ '--stagger-i': idx } as React.CSSProperties}
+                className="asa-stagger-item rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-4 sm:p-5 text-center"
+              >
+                <p className="text-2xl sm:text-3xl font-bold tracking-tight text-light-primary dark:text-dark-primary">
+                  <CountUpNumber target={stat.target} suffix={stat.suffix} />
+                </p>
+                <p className="text-[11px] sm:text-xs text-light-text-secondary dark:text-dark-text-secondary mt-1">
+                  {stat.label}
+                </p>
               </div>
             ))}
           </div>
@@ -1643,7 +1699,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             if (e.target === e.currentTarget) setSelectedPortfolio(null);
           }}
         >
-          <div className="asa-modal-panel w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-8 space-y-5 shadow-2xl">
+          <div data-lenis-prevent className="asa-modal-panel w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-8 space-y-5 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-mono font-semibold text-light-primary dark:text-dark-primary">

@@ -370,6 +370,116 @@
   animation: asaStepDraw 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+
+/* ===== V1.3 MARQUEE, STAGGERED REVEAL & KINETIC TYPOGRAPHY ===== */
+.asa-marquee-mask {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+@keyframes asaMarqueeScroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.asa-marquee-track {
+  animation: asaMarqueeScroll 32s linear infinite;
+  will-change: transform;
+}
+
+@media (hover: hover) {
+  .asa-marquee-mask:hover .asa-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Staggered Reveal for Card Grids */
+.asa-stagger-item {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 450ms cubic-bezier(0.22, 1, 0.36, 1), transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--stagger-i, 0) * 70ms);
+}
+
+.kelana-reveal.is-visible .asa-stagger-item,
+.asa-stagger-grid.is-visible .asa-stagger-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 1. Masked Slide-Up Text Reveal */
+.asa-masked-inner {
+  transform: translateY(108%);
+  opacity: 0;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+}
+
+.asa-masked-inner.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* 2. Typewriter Blinking Cursor */
+@keyframes asaCursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.asa-cursor-blink {
+  animation: asaCursorBlink 0.9s steps(1, end) infinite;
+}
+
+/* 3. Marker Highlight Behind Text */
+.asa-marker-highlight {
+  background-image: linear-gradient(120deg, rgba(29, 99, 184, 0.2) 0%, rgba(56, 189, 248, 0.26) 100%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  background-position: 0% 50%;
+  transition: background-size 700ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+
+.dark .asa-marker-highlight {
+  background-image: linear-gradient(120deg, rgba(56, 189, 248, 0.26) 0%, rgba(29, 99, 184, 0.32) 100%);
+}
+
+.asa-marker-highlight.is-visible {
+  background-size: 100% 100%;
+}
+
+/* 4. Rise Squiggle Underline */
+.asa-squiggle-svg {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 360ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.asa-squiggle-svg.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.asa-squiggle-path {
+  stroke-dasharray: 140;
+  stroke-dashoffset: 140;
+  transition: stroke-dashoffset 780ms cubic-bezier(0.22, 1, 0.36, 1) 100ms;
+}
+
+.asa-squiggle-svg.is-visible .asa-squiggle-path {
+  stroke-dashoffset: 0;
+}
+
+/* 6. Per-Letter Stagger Wave Animation */
+.asa-wave-char {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
+  transition-delay: calc(var(--char-i, 0) * 22ms);
+}
+
+@media (hover: hover) {
+  .asa-letter-wave:hover .asa-wave-char {
+    transform: translateY(-4px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -395,4 +505,24 @@
   .kelana-scroll-progress {
     display: none !important;
   }
+
+  .asa-marquee-track {
+    animation: none !important;
+  }
+
+  .asa-stagger-item,
+  .asa-masked-inner,
+  .asa-squiggle-svg {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .asa-marker-highlight {
+    background-size: 100% 100% !important;
+  }
+
+  .asa-squiggle-path {
+    stroke-dashoffset: 0 !important;
+  }
+
 }
