@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUpRight, Check, Copy, Edit3, MessageCircle, X } from 'lucide-react';
+import { ArrowUpRight, Check, CheckCheck, Copy, Edit3, MessageCircle, X } from 'lucide-react';
 import { SERVICE_PILLAR_LABELS, WHATSAPP_ADMIN, type ServicePillar } from '../types/contract';
 
 export interface CtaPresetContext {
@@ -163,9 +163,9 @@ export function WhatsAppPreviewModal({
 
         {/* Interactive WhatsApp Chat Bubble Preview */}
         <div className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle overflow-hidden">
-          <div className="px-4 py-2.5 bg-light-panel-dark dark:bg-dark-panel-dark text-white flex items-center justify-between gap-2 text-xs">
+          <div className="asa-grain-surface px-4 py-2.5 bg-light-panel-dark dark:bg-dark-panel-dark text-white flex items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" aria-hidden="true" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#C8F135]" aria-hidden="true" />
               <span className="font-semibold">Asa Media Digital</span>
               <span className="text-slate-300 font-mono hidden sm:inline">+62 858-6502-7189</span>
             </div>
@@ -188,12 +188,16 @@ export function WhatsAppPreviewModal({
             </button>
           </div>
 
-          <div className="p-4 bg-light-base dark:bg-dark-base">
+          <div className="asa-wa-pattern p-4 bg-light-base dark:bg-dark-base">
             <div
               key={pulseKey}
-              className="asa-bubble-pulse rounded-2xl rounded-tr-sm bg-light-primary-soft/75 dark:bg-dark-primary-soft/60 border border-light-primary/20 dark:border-dark-primary/25 p-4 text-xs sm:text-sm whitespace-pre-line leading-relaxed text-light-text-primary dark:text-dark-text-primary"
+              className="asa-bubble-pulse rounded-2xl rounded-tr-sm bg-light-surface dark:bg-dark-surface border border-light-primary/25 dark:border-dark-primary/30 p-4 text-xs sm:text-sm whitespace-pre-line leading-relaxed text-light-text-primary dark:text-dark-text-primary shadow-sm"
             >
-              {message}
+              <div>{message}</div>
+              <div className="mt-2 flex items-center justify-end gap-1 text-[10px] font-mono text-light-text-secondary dark:text-dark-text-secondary">
+                <span>{new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
+                <CheckCheck className="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" aria-hidden="true" />
+              </div>
             </div>
             <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-light-text-secondary dark:text-dark-text-secondary">
               <span>

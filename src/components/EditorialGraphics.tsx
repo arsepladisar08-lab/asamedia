@@ -7,82 +7,151 @@ interface PillarGraphicProps {
 export function PillarEditorialGraphic({ variant }: PillarGraphicProps) {
   if (variant === 'branding') {
     return (
-      <svg
-        viewBox="0 0 260 110"
-        fill="none"
+      <div
         aria-hidden="true"
-        className="w-full h-[96px] text-light-primary dark:text-dark-primary"
+        className="asa-dot-grid rounded-2xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base/90 dark:bg-dark-base/90 p-3.5 space-y-3"
       >
-        <rect x="1" y="1" width="258" height="108" rx="14" className="stroke-current opacity-20" strokeWidth="1.2" />
-        <line x1="88" y1="12" x2="88" y2="98" className="stroke-current opacity-15" strokeDasharray="3 3" />
-        <circle cx="46" cy="55" r="24" className="stroke-current opacity-75" strokeWidth="1.4" />
-        <circle cx="46" cy="55" r="14" className="stroke-current opacity-40" strokeWidth="1" strokeDasharray="3 3" />
-        <line x1="22" y1="55" x2="70" y2="55" className="stroke-current opacity-30" strokeWidth="1" />
-        <line x1="46" y1="31" x2="46" y2="79" className="stroke-current opacity-30" strokeWidth="1" />
-        <text x="104" y="45" fill="currentColor" fontSize="22" fontWeight="700" fontFamily="Host Grotesk, sans-serif">
-          Aa.
-        </text>
-        <rect x="104" y="60" width="38" height="18" rx="6" fill="currentColor" fillOpacity="0.9" />
-        <rect x="148" y="60" width="38" height="18" rx="6" fill="currentColor" fillOpacity="0.45" />
-        <rect x="192" y="60" width="38" height="18" rx="6" className="stroke-current opacity-40" strokeWidth="1.2" />
-        <rect x="104" y="86" width="126" height="5" rx="2.5" fill="currentColor" fillOpacity="0.16" />
-      </svg>
+        <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-light-text-secondary dark:text-dark-text-secondary">
+          <span className="font-semibold text-light-primary dark:text-dark-primary">BRAND SPEC · ASA</span>
+          <span>UNUSA KindDaycare</span>
+        </div>
+        <div className="grid grid-cols-12 gap-2.5 items-center">
+          <div className="col-span-5 rounded-xl bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-2.5 flex items-center justify-center">
+            <div className="text-center">
+              <p className="text-xl font-bold tracking-tight leading-none text-light-primary dark:text-dark-primary">Aa.</p>
+              <p className="text-[9px] font-mono text-light-text-secondary dark:text-dark-text-secondary mt-1">Host Grotesk</p>
+            </div>
+          </div>
+          <div className="col-span-7 space-y-2">
+            <div className="grid grid-cols-4 gap-1.5">
+              <span className="h-6 rounded-md bg-[#145388]" title="#145388" />
+              <span className="h-6 rounded-md bg-[#1D63B8]" title="#1D63B8" />
+              <span className="h-6 rounded-md bg-[#38BDF8]" title="#38BDF8" />
+              <span className="h-6 rounded-md bg-[#C8F135] border border-black/10" title="#C8F135" />
+            </div>
+            <div className="flex items-center justify-between text-[9px] font-mono text-light-text-secondary dark:text-dark-text-secondary">
+              <span>Logo + Filosofi</span>
+              <span>.EPS · .PDF · .PNG</span>
+            </div>
+          </div>
+        </div>
+      </div>
     );
   }
 
   if (variant === 'content') {
     return (
-      <svg
-        viewBox="0 0 260 110"
-        fill="none"
+      <div
         aria-hidden="true"
-        className="w-full h-[96px] text-light-primary dark:text-dark-primary"
+        className="asa-dot-grid rounded-2xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base/90 dark:bg-dark-base/90 p-3.5 space-y-2.5"
       >
-        <rect x="1" y="1" width="258" height="108" rx="14" className="stroke-current opacity-20" strokeWidth="1.2" />
-        {/* 3x2 Editorial Feed Grid */}
-        <rect x="16" y="16" width="34" height="34" rx="6" fill="currentColor" fillOpacity="0.14" />
-        <rect x="56" y="16" width="34" height="34" rx="6" fill="currentColor" fillOpacity="0.28" />
-        <rect x="96" y="16" width="34" height="34" rx="6" fill="currentColor" fillOpacity="0.14" />
-        <rect x="16" y="56" width="34" height="34" rx="6" fill="currentColor" fillOpacity="0.22" />
-        <rect x="56" y="56" width="34" height="34" rx="6" fill="currentColor" fillOpacity="0.12" />
-        <rect x="96" y="56" width="34" height="34" rx="6" fill="currentColor" fillOpacity="0.34" />
-        {/* Vertical Reels Frame + Timeline */}
-        <rect x="150" y="14" width="46" height="78" rx="9" className="stroke-current opacity-75" strokeWidth="1.4" />
-        <polygon points="169,46 169,60 181,53" fill="currentColor" fillOpacity="0.85" />
-        <rect x="208" y="24" width="36" height="6" rx="3" fill="currentColor" fillOpacity="0.55" />
-        <rect x="208" y="38" width="28" height="5" rx="2.5" fill="currentColor" fillOpacity="0.25" />
-        <rect x="208" y="60" width="36" height="10" rx="5" fill="currentColor" fillOpacity="0.16" />
-        <rect x="208" y="76" width="24" height="10" rx="5" fill="currentColor" fillOpacity="0.35" />
-      </svg>
+        <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-light-text-secondary dark:text-dark-text-secondary">
+          <span className="font-semibold text-light-primary dark:text-dark-primary">@asamediaa.id · @semerbaktea_official</span>
+          <span>10F · 10S · 3R</span>
+        </div>
+        <div className="grid grid-cols-12 gap-2.5 items-stretch">
+          <div className="col-span-7 grid grid-cols-3 gap-1.5">
+            {['Feed', 'Promo', 'Edu', 'Reels', 'Story', 'SKU'].map((lbl, idx) => (
+              <div
+                key={lbl}
+                className={`rounded-lg py-2 text-center text-[9px] font-mono font-semibold border border-light-border-subtle dark:border-dark-border-subtle ${
+                  idx % 2 === 0
+                    ? 'bg-light-primary/12 dark:bg-dark-primary/18 text-light-primary dark:text-dark-primary'
+                    : 'bg-light-surface dark:bg-dark-surface text-light-text-secondary dark:text-dark-text-secondary'
+                }`}
+              >
+                {lbl}
+              </div>
+            ))}
+          </div>
+          <div className="col-span-5 rounded-xl bg-light-panel-dark text-white p-2.5 flex flex-col justify-between">
+            <span className="inline-flex items-center gap-1 text-[9px] font-mono text-[#C8F135]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C8F135]" />
+              REELS · LIVE
+            </span>
+            <p className="text-[10px] leading-tight text-slate-200 font-medium">
+              Shopee &amp; Tokopedia · 10-30 SKU
+            </p>
+          </div>
+        </div>
+      </div>
     );
   }
 
   return (
-    <svg
-      viewBox="0 0 260 110"
-      fill="none"
+    <div
       aria-hidden="true"
-      className="w-full h-[96px] text-light-primary dark:text-dark-primary"
+      className="asa-dot-grid rounded-2xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base/90 dark:bg-dark-base/90 p-3.5 space-y-2.5"
     >
-      <rect x="1" y="1" width="258" height="108" rx="14" className="stroke-current opacity-20" strokeWidth="1.2" />
-      {/* Browser Window */}
-      <rect x="14" y="14" width="136" height="82" rx="10" className="stroke-current opacity-60" strokeWidth="1.3" />
-      <line x1="14" y1="30" x2="150" y2="30" className="stroke-current opacity-25" strokeWidth="1" />
-      <circle cx="24" cy="22" r="2.2" fill="currentColor" fillOpacity="0.6" />
-      <circle cx="32" cy="22" r="2.2" fill="currentColor" fillOpacity="0.35" />
-      <circle cx="40" cy="22" r="2.2" fill="currentColor" fillOpacity="0.2" />
-      <rect x="24" y="40" width="52" height="8" rx="4" fill="currentColor" fillOpacity="0.7" />
-      <rect x="24" y="54" width="94" height="5" rx="2.5" fill="currentColor" fillOpacity="0.22" />
-      <rect x="24" y="66" width="44" height="18" rx="6" fill="currentColor" fillOpacity="0.16" />
-      <rect x="74" y="66" width="64" height="18" rx="6" fill="currentColor" fillOpacity="0.28" />
-      {/* API Bridge to Sheets */}
-      <line x1="150" y1="55" x2="178" y2="55" className="stroke-current opacity-70" strokeWidth="1.5" strokeDasharray="3 3" />
-      <circle cx="164" cy="55" r="4" fill="currentColor" />
-      <rect x="178" y="24" width="68" height="62" rx="9" className="stroke-current opacity-55" strokeWidth="1.3" />
-      <line x1="178" y1="44" x2="246" y2="44" className="stroke-current opacity-25" />
-      <line x1="178" y1="64" x2="246" y2="64" className="stroke-current opacity-25" />
-      <line x1="208" y1="24" x2="208" y2="86" className="stroke-current opacity-25" />
-    </svg>
+      <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+        <span className="px-2 py-0.5 rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle text-light-text-primary dark:text-dark-text-primary">
+          asamedia.pages.dev
+        </span>
+        <span className="inline-flex items-center gap-1 text-light-primary dark:text-dark-primary font-semibold">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          GASLY Sync
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-1.5 text-[9px] font-mono">
+        {['UNUSA KindDaycare', 'SemerbakTea', 'Sekolah SDM', 'AQLC'].map((client) => (
+          <div
+            key={client}
+            className="px-2.5 py-1.5 rounded-lg bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle flex items-center justify-between gap-1"
+          >
+            <span className="truncate font-semibold text-light-text-primary dark:text-dark-text-primary">{client}</span>
+            <span className="text-light-primary dark:text-dark-primary">OK</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const SERVICE_SCOPE_SPECS: Record<string, { badge: string; tags: string[] }> = {
+  sosmed: {
+    badge: 'UMKM & Superior',
+    tags: ['10-30 Feed', 'Content Planner', 'Mood Board', 'Free 3 Story']
+  },
+  branding: {
+    badge: 'Mulai Rp 300 rb',
+    tags: ['Logo + Filosofi', 'Brand Guideline', 'Compro 12 Hal', '.EPS .PDF .PNG']
+  },
+  video: {
+    badge: 'Mulai Rp 200 rb',
+    tags: ['Short 30 dtk-2 mnt', 'Long 2-5 mnt', 'Reels & TikTok', 'Vertikal / Horizontal']
+  },
+  webapp: {
+    badge: 'Kolaborasi GASLY',
+    tags: ['asamedia.pages.dev', 'Google Sheets API', 'Form Prospek WA', 'Mobile-First']
+  },
+  marketplace: {
+    badge: 'Basic & Premium',
+    tags: ['10-30 SKU', 'Foto Produk', 'Etalase & Auto-Reply', 'Riset Keyword SEO']
+  },
+  setup: {
+    badge: 'Cepat & Rapi',
+    tags: ['Lynk.id Storefront', 'Banner Promo', 'Alur Siaran Live', 'Panduan Pakai']
+  }
+};
+
+export function ServiceScopeMiniCard({ serviceId }: { serviceId: string }) {
+  const spec = SERVICE_SCOPE_SPECS[serviceId];
+  if (!spec) return null;
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+      <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-[#C8F135] text-[#0F172A]">
+        {spec.badge}
+      </span>
+      {spec.tags.map((tag) => (
+        <span
+          key={tag}
+          className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-white/8 border border-white/15 text-slate-200"
+        >
+          {tag}
+        </span>
+      ))}
+    </div>
   );
 }
 

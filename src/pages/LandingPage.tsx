@@ -21,7 +21,7 @@ import {
   Sun,
   X
 } from 'lucide-react';
-import { PillarEditorialGraphic, WorkflowTrackGraphic } from '../components/EditorialGraphics';
+import { PillarEditorialGraphic, ServiceScopeMiniCard, WorkflowTrackGraphic } from '../components/EditorialGraphics';
 import {
   CountUpNumber,
   InfiniteEcosystemMarquee,
@@ -235,6 +235,8 @@ const PRICING_PLANS = {
 
 interface VerifiedCaseItem extends PortfolioItem {
   localImage?: string;
+  galleryImages?: Array<{ label: string; src: string }>;
+  imagePosition?: 'center' | 'top';
 }
 
 const VERIFIED_CLIENT_CASES: VerifiedCaseItem[] = [
@@ -270,6 +272,11 @@ const VERIFIED_CLIENT_CASES: VerifiedCaseItem[] = [
     is_featured: false,
     display_order: 2,
     localImage: '/media/portfolio/semerbaktea-starter.jpg',
+    imagePosition: 'top',
+    galleryImages: [
+      { label: 'Paket Starter (Rp 1,9 jt)', src: '/media/portfolio/semerbaktea-starter.jpg' },
+      { label: 'Paket Ekonomis 2 (Rp 2,95 jt)', src: '/media/portfolio/semerbaktea-ekonomis.jpg' }
+    ],
     status: 'PUBLISHED',
     created_at: '2025-01-01',
     updated_at: '2025-01-01'
@@ -381,8 +388,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   const [portfolioRefreshing, setPortfolioRefreshing] = useState(false);
   const [portfolioError, setPortfolioError] = useState<string | null>(null);
   const [selectedPortfolio, setSelectedPortfolio] = useState<VerifiedCaseItem | null>(null);
+  const [modalGalleryIdx, setModalGalleryIdx] = useState(0);
 
   useEffect(() => {
+    setModalGalleryIdx(0);
     if (!selectedPortfolio) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedPortfolio(null);
@@ -733,7 +742,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
       <main className="px-3 sm:px-6 space-y-12 sm:space-y-20 py-6 sm:py-10">
         {/* 2. Framed 30px Hero (Attention) + Spotlight UNUSA KindDaycare */}
         <section id="hero" className="max-w-7xl mx-auto">
-          <div className="rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+          <div className="asa-ambient-mesh asa-grain-surface asa-warm-shadow rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
             <div className="lg:col-span-7 space-y-6">
               <p className="text-xs font-mono font-semibold uppercase tracking-[0.12em] text-light-primary dark:text-dark-primary">
                 Partner Kreatif UMKM &amp; Institusi · @asamediaa.id
@@ -956,7 +965,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                       </span>
                     )}
                   </div>
-                  <div className="rounded-b-frame rounded-tr-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-9 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                  <div className="asa-warm-shadow rounded-b-frame rounded-tr-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
                     <div className="lg:col-span-7 space-y-4">
                       <div className="flex items-center gap-3">
                         <span className="w-12 h-12 rounded-2xl bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft inline-flex items-center justify-center">
@@ -1011,7 +1020,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
         {/* 4. PAS Scroll-Reveal Manifesto (.about / data-ink) */}
         <section id="tentang" ref={manifestoRef} className="max-w-5xl mx-auto py-4 sm:py-8 kelana-reveal">
-          <div className="rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 sm:p-12 space-y-5">
+          <div className="asa-dot-grid asa-warm-shadow rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 sm:p-12 space-y-5">
             <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
               Kenapa Asa Media Digital Hadir
             </p>
@@ -1151,7 +1160,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 <article
                   key={vc.id}
                   style={{ '--stagger-i': vIdx } as React.CSSProperties}
-                  className="asa-stagger-item group kelana-card-hover rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface overflow-hidden flex flex-col justify-between"
+                  className="asa-stagger-item asa-warm-shadow group kelana-card-hover rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface overflow-hidden flex flex-col justify-between"
                 >
                   <div>
                     <div className="relative aspect-[16/10] bg-light-panel-dark overflow-hidden">
@@ -1163,7 +1172,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                           height={500}
                           loading="lazy"
                           decoding="async"
-                          className="w-full h-full object-cover kelana-media-zoom"
+                          className={`w-full h-full object-cover kelana-media-zoom ${vc.imagePosition === 'top' ? 'object-top' : 'object-center'}`}
                         />
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-light-panel-dark to-[#1D3B66] text-white">
@@ -1204,7 +1213,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
         {/* 6. Dark Navy Panel Services Accordion (.services) */}
         <section className="max-w-7xl mx-auto">
-          <div className="dark-panel rounded-frame bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark p-6 sm:p-10 lg:p-14 space-y-8">
+          <div className="dark-panel asa-grain-surface asa-warm-shadow rounded-frame bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark p-6 sm:p-10 lg:p-14 space-y-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-mono uppercase tracking-wider text-dark-primary font-semibold">
@@ -1231,15 +1240,18 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                       className="w-full min-h-[48px] flex items-center justify-between gap-4 text-left"
                     >
                       <div className="flex items-center gap-4">
-                        <span className="font-mono text-xs text-dark-primary">{srv.code}</span>
+                        <span className={`font-mono text-xs font-bold transition-colors ${isOpen ? 'text-[#C8F135]' : 'text-dark-primary'}`}>{srv.code}</span>
                         <span className="text-lg sm:text-xl font-semibold">{srv.title}</span>
                       </div>
                       <ChevronDown data-open={isOpen ? 'true' : 'false'} className="kelana-accordion-chevron w-5 h-5 text-dark-primary shrink-0" />
                     </button>
                     <div className="kelana-accordion-body" data-open={isOpen ? 'true' : 'false'}>
                       <div className="kelana-accordion-inner">
-                        <div className="pt-3 pb-1 pl-9 pr-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                          <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">{srv.summary}</p>
+                        <div className="pt-3 pb-1 pl-9 pr-2 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                          <div className="max-w-2xl">
+                            <p className="text-sm text-slate-300 leading-relaxed">{srv.summary}</p>
+                            <ServiceScopeMiniCard serviceId={srv.id} />
+                          </div>
                           <button
                             type="button"
                             onClick={() =>
@@ -1314,8 +1326,8 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 style={{ '--stagger-i': pIdx } as React.CSSProperties}
                 className={`asa-stagger-item kelana-card-hover rounded-frame p-6 sm:p-7 border flex flex-col justify-between gap-6 ${
                   plan.highlight
-                    ? 'bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark border-light-panel-dark dark:border-dark-primary/40 shadow-xl'
-                    : 'bg-light-surface dark:bg-dark-surface border-light-border-subtle dark:border-dark-border-subtle'
+                    ? 'asa-grain-surface bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark border-light-panel-dark dark:border-dark-primary/40 shadow-xl'
+                    : 'asa-warm-shadow bg-light-surface dark:bg-dark-surface border-light-border-subtle dark:border-dark-border-subtle'
                 }`}
               >
                 <div className="space-y-4">
@@ -1323,7 +1335,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                     <span
                       className={`text-xs font-semibold px-3 py-1 rounded-full ${
                         plan.highlight
-                          ? 'bg-dark-primary/20 text-dark-primary'
+                          ? 'bg-[#C8F135] text-[#0F172A]'
                           : 'bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft'
                       }`}
                     >
@@ -1409,7 +1421,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               <div
                 key={s.no}
                 style={{ '--stagger-i': sIdx } as React.CSSProperties}
-                className="asa-stagger-item kelana-card-hover rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 space-y-3"
+                className="asa-stagger-item asa-warm-shadow kelana-card-hover rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 space-y-3"
               >
                 <span className="font-mono text-sm font-bold text-light-primary dark:text-dark-primary">{s.no}</span>
                 <h3 className="text-lg font-bold">{s.title}</h3>
@@ -1481,7 +1493,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               <div
                 key={val.title}
                 style={{ '--stagger-i': idx } as React.CSSProperties}
-                className="asa-stagger-item kelana-card-hover rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 space-y-4"
+                className="asa-stagger-item asa-dot-grid asa-warm-shadow kelana-card-hover rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 space-y-4"
               >
                 <div className="flex items-center gap-3">
                   <span className="w-11 h-11 rounded-2xl bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft font-mono text-lg font-bold inline-flex items-center justify-center">
@@ -1594,10 +1606,11 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         <section id="kontak" className="kelana-reveal max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Left Dark Panel with Quick-Topic WhatsApp Chips */}
-            <div className="lg:col-span-5 dark-panel rounded-frame bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark p-7 sm:p-9 flex flex-col justify-between gap-8">
+            <div className="lg:col-span-5 dark-panel asa-grain-surface asa-warm-shadow rounded-frame bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark p-7 sm:p-9 flex flex-col justify-between gap-8">
               <div className="space-y-4">
-                <p className="text-xs font-mono uppercase tracking-wider text-dark-primary font-semibold">
-                  Mulai dari Obrolan Santai
+                <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#C8F135] font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-[#C8F135]" aria-hidden="true" />
+                  <span>Mulai dari Obrolan Santai</span>
                 </p>
                 <h2 className="text-3xl font-bold tracking-tight dot">
                   Ceritakan kebutuhan bisnismu sekarang
@@ -1804,7 +1817,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
       {/* 13. Framed Editorial Footer */}
       <footer className="px-3 sm:px-6 pb-8 pt-6">
-        <div className="max-w-7xl mx-auto rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 sm:p-10 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
+        <div className="asa-ambient-mesh asa-grain-surface asa-warm-shadow max-w-7xl mx-auto rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 sm:p-10 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
           <div>
             <p className="text-4xl sm:text-6xl font-bold tracking-tight dot">
               <LetterWaveText text="asa media" />
@@ -1861,23 +1874,45 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               </button>
             </div>
 
-            <div className="aspect-[16/10] rounded-xl overflow-hidden bg-light-panel-dark">
-              <img
-                src={
-                  selectedPortfolio.file_id
-                    ? driveImageUrl(selectedPortfolio.file_id, 1000)
-                    : selectedPortfolio.localImage || '/media/portfolio/unusa-kinddaycare.jpg'
-                }
-                onError={(e) => {
-                  e.currentTarget.src = SVG_FALLBACK_IMAGE;
-                }}
-                alt={selectedPortfolio.title}
-                width={1000}
-                height={625}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover"
-              />
+            <div className="space-y-2.5">
+              <div className="asa-dot-grid aspect-[16/10] rounded-xl overflow-hidden bg-light-panel-dark border border-light-border-subtle dark:border-dark-border-subtle">
+                <img
+                  src={
+                    selectedPortfolio.file_id
+                      ? driveImageUrl(selectedPortfolio.file_id, 1000)
+                      : selectedPortfolio.galleryImages?.[modalGalleryIdx]?.src ||
+                        selectedPortfolio.localImage ||
+                        '/media/portfolio/unusa-kinddaycare.jpg'
+                  }
+                  onError={(e) => {
+                    e.currentTarget.src = SVG_FALLBACK_IMAGE;
+                  }}
+                  alt={selectedPortfolio.title}
+                  width={1000}
+                  height={625}
+                  loading="lazy"
+                  decoding="async"
+                  className={`w-full h-full ${selectedPortfolio.imagePosition === 'top' ? 'object-contain bg-[#141413]' : 'object-cover'}`}
+                />
+              </div>
+              {selectedPortfolio.galleryImages && selectedPortfolio.galleryImages.length > 1 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {selectedPortfolio.galleryImages.map((g, gIdx) => (
+                    <button
+                      key={g.label}
+                      type="button"
+                      onClick={() => setModalGalleryIdx(gIdx)}
+                      className={`min-h-[34px] px-3 rounded-full text-xs font-semibold transition-colors ${
+                        modalGalleryIdx === gIdx
+                          ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                          : 'bg-light-base dark:bg-dark-base border border-light-border-subtle dark:border-dark-border-subtle hover:bg-light-interactive dark:hover:bg-dark-interactive'
+                      }`}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
