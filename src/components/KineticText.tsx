@@ -102,7 +102,7 @@ export function TypewriterPhrase({
       {!reduced && (
         <span
           aria-hidden="true"
-          className="asa-cursor-blink inline-block w-[2px] h-[0.95em] ml-0.5 bg-light-primary dark:bg-dark-primary translate-y-[0.08em]"
+          className="asa-cursor-blink inline-block w-[2.5px] h-[0.95em] ml-0.5 bg-current translate-y-[0.08em]"
         />
       )}
     </span>
@@ -121,7 +121,7 @@ export function MarkerHighlight({
   return (
     <span
       ref={ref}
-      className={`asa-marker-highlight px-1.5 py-0.5 rounded-md font-semibold text-light-text-primary dark:text-dark-text-primary ${visible ? 'is-visible' : ''} ${className}`}
+      className={`asa-marker-highlight px-1.5 py-0.5 rounded-md font-semibold text-[#141923] dark:text-[#ECE8DF] ${visible ? 'is-visible' : ''} ${className}`}
     >
       {children}
     </span>
@@ -138,13 +138,13 @@ export function RiseSquiggleText({
 }) {
   const { ref, visible } = useInViewOnce<HTMLSpanElement>(0.3);
   return (
-    <span ref={ref} className={`relative inline-block font-semibold text-light-text-primary dark:text-dark-text-primary ${className}`}>
+    <span ref={ref} className={`relative inline-block font-semibold text-[#102B5C] dark:text-[#D7F25C] ${className}`}>
       <span className="relative z-10">{children}</span>
       <svg
         viewBox="0 0 120 12"
         preserveAspectRatio="none"
         aria-hidden="true"
-        className={`asa-squiggle-svg absolute left-0 -bottom-1 w-full h-[9px] text-light-primary dark:text-dark-primary pointer-events-none ${visible ? 'is-visible' : ''}`}
+        className={`asa-squiggle-svg absolute left-0 -bottom-1 w-full h-[9px] text-[#102B5C] dark:text-[#D7F25C] pointer-events-none ${visible ? 'is-visible' : ''}`}
       >
         <path
           d="M2 8 C 18 2, 34 11, 50 6 C 66 1, 82 11, 98 5 C 106 2, 114 5, 118 7"
@@ -191,7 +191,7 @@ export function CountUpNumber({
     const tick = (now: number) => {
       const elapsed = now - start;
       const t = Math.min(1, elapsed / durationMs);
-      const eased = 1 - Math.pow(1 - t, 3); // cubic ease-out
+      const eased = 1 - Math.pow(1 - t, 3);
       setValue(target * eased);
       if (t < 1) {
         rafId = requestAnimationFrame(tick);
@@ -240,7 +240,7 @@ export function LetterWaveText({
   );
 }
 
-/* 7. Honest Infinite Ecosystem & Client Marquee */
+/* 7. Honest Infinite Ecosystem & Client Marquee (Kelana Vivid Cobalt + Lime Ribbon) */
 const MARQUEE_ITEMS = [
   { label: 'UNUSA KindDaycare', tag: 'Klien' },
   { label: 'SemerbakTea', tag: 'Klien' },
@@ -257,8 +257,8 @@ export function InfiniteEcosystemMarquee() {
   const doubled = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
   return (
     <section aria-label="Klien, Ekosistem, dan Kanal Digital Asa Media" className="max-w-7xl mx-auto">
-      <div className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface py-4 overflow-hidden">
-        <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-center text-light-text-secondary dark:text-dark-text-secondary mb-3 px-4">
+      <div className="rounded-[24px] border border-[#1E448A]/40 bg-gradient-to-r from-[#102B5C] via-[#13336D] to-[#0B1E42] text-[#F5F2EA] py-4 shadow-lg overflow-hidden">
+        <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-center text-[#D7F25C] mb-3 px-4 font-semibold">
           Klien, Ekosistem &amp; Kanal yang Kami Tangani
         </p>
         <div className="asa-marquee-mask overflow-hidden">
@@ -267,11 +267,13 @@ export function InfiniteEcosystemMarquee() {
               <div
                 key={`${item.label}-${idx}`}
                 aria-hidden={idx >= MARQUEE_ITEMS.length ? 'true' : undefined}
-                className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base shrink-0"
+                className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/15 bg-white/10 backdrop-blur-sm shrink-0"
               >
-                <span className="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary shrink-0" aria-hidden="true" />
-                <span className="text-xs sm:text-sm font-semibold tracking-tight">{item.label}</span>
-                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft">
+                <span className="w-2 h-2 rounded-full bg-[#D7F25C] shrink-0" aria-hidden="true" />
+                <span className="text-xs sm:text-sm font-semibold tracking-tight text-[#F5F2EA]">
+                  {item.label}
+                </span>
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#D7F25C] text-[#141923] font-bold">
                   {item.tag}
                 </span>
               </div>

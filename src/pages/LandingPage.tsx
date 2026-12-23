@@ -646,21 +646,34 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   )}`;
 
   return (
-    <div className="min-h-screen bg-light-base dark:bg-dark-base text-light-text-primary dark:text-dark-text-primary">
+    <div className="asa-kelana-page min-h-screen">
       <div ref={progressRef} className="kelana-scroll-progress" aria-hidden="true" />
-      {/* 1. Floating Sticky Navbar */}
+
+      {/* 1. Floating Sticky Navbar (Kelana Warm Ivory Pill + Vivid Acid Lime CTA) */}
       <header className="sticky top-0 z-30 px-3 sm:px-6 pt-3">
-        <div className={`max-w-7xl mx-auto rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md px-4 sm:px-6 h-16 flex items-center justify-between gap-3 transition-all duration-300 ${isScrolled ? 'shadow-lg border-light-primary/25 dark:border-dark-primary/25' : 'shadow-sm'}`}>
-          <a href="#hero" onClick={(e) => { e.preventDefault(); scrollToSection('#hero'); }} className="text-xl sm:text-2xl font-bold tracking-tight dot">
+        <div
+          className={`max-w-7xl mx-auto rounded-full border border-[#102B5C]/15 dark:border-white/15 bg-[#FFFCF6]/92 dark:bg-[#151D2B]/92 backdrop-blur-md px-4 sm:px-6 h-16 flex items-center justify-between gap-3 transition-all duration-300 ${
+            isScrolled ? 'shadow-xl border-[#102B5C]/30 dark:border-[#D7F25C]/30' : 'shadow-sm'
+          }`}
+        >
+          <a
+            href="#hero"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection('#hero');
+            }}
+            className="text-xl sm:text-2xl font-bold tracking-tight text-[#102B5C] dark:text-[#F5F2EA]"
+          >
             <LetterWaveText text="asa media" />
+            <span className="text-[#1D63B8] dark:text-[#D7F25C]">.</span>
           </a>
 
-          <nav aria-label="Navigasi Utama" className="hidden lg:flex items-center gap-6 text-sm font-medium text-light-text-secondary dark:text-dark-text-secondary">
-            <a href="#pilar" onClick={(e) => { e.preventDefault(); scrollToSection('#pilar'); }} className="asa-link-underline hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Layanan</a>
-            <a href="#portofolio" onClick={(e) => { e.preventDefault(); scrollToSection('#portofolio'); }} className="asa-link-underline hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Portofolio</a>
-            <a href="#paket" onClick={(e) => { e.preventDefault(); scrollToSection('#paket'); }} className="asa-link-underline hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Paket</a>
-            <a href="#alur" onClick={(e) => { e.preventDefault(); scrollToSection('#alur'); }} className="asa-link-underline hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">Alur</a>
-            <a href="#faq" onClick={(e) => { e.preventDefault(); scrollToSection('#faq'); }} className="asa-link-underline hover:text-light-text-primary dark:hover:text-dark-text-primary transition-colors">FAQ</a>
+          <nav aria-label="Navigasi Utama" className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#3C4658] dark:text-[#C5CCDA]">
+            <a href="#pilar" onClick={(e) => { e.preventDefault(); scrollToSection('#pilar'); }} className="asa-link-underline hover:text-[#102B5C] dark:hover:text-[#D7F25C] transition-colors">Layanan</a>
+            <a href="#portofolio" onClick={(e) => { e.preventDefault(); scrollToSection('#portofolio'); }} className="asa-link-underline hover:text-[#102B5C] dark:hover:text-[#D7F25C] transition-colors">Portofolio</a>
+            <a href="#paket" onClick={(e) => { e.preventDefault(); scrollToSection('#paket'); }} className="asa-link-underline hover:text-[#102B5C] dark:hover:text-[#D7F25C] transition-colors">Paket</a>
+            <a href="#alur" onClick={(e) => { e.preventDefault(); scrollToSection('#alur'); }} className="asa-link-underline hover:text-[#102B5C] dark:hover:text-[#D7F25C] transition-colors">Alur</a>
+            <a href="#faq" onClick={(e) => { e.preventDefault(); scrollToSection('#faq'); }} className="asa-link-underline hover:text-[#102B5C] dark:hover:text-[#D7F25C] transition-colors">FAQ</a>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -668,7 +681,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               type="button"
               onClick={toggleTheme}
               aria-label="Ganti mode terang atau gelap"
-              className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full border border-light-border-subtle dark:border-dark-border-subtle hover:bg-light-interactive dark:hover:bg-dark-interactive"
+              className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full border border-[#102B5C]/15 dark:border-white/15 hover:bg-[#102B5C]/10 dark:hover:bg-white/10 transition-colors"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
             </button>
@@ -676,7 +689,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             <button
               type="button"
               onClick={() => onNavigate('/app/login')}
-              className="hidden sm:inline-flex min-h-[40px] items-center px-3.5 rounded-full text-xs font-semibold border border-light-border-subtle dark:border-dark-border-subtle hover:bg-light-interactive dark:hover:bg-dark-interactive"
+              className="hidden sm:inline-flex min-h-[40px] items-center px-3.5 rounded-full text-xs font-semibold border border-[#102B5C]/20 dark:border-white/15 hover:bg-[#102B5C]/10 dark:hover:bg-white/10 transition-colors"
             >
               Portal Tim
             </button>
@@ -691,10 +704,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                   noteSeed: 'Ingin ngobrol santai dulu mengenai kebutuhan konten, desain, atau kanal digital usaha kami.'
                 })
               }
-              className="hidden sm:inline-flex btn-asa asa-btn-tactile items-center gap-2 min-h-[42px] pl-4 pr-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold"
+              className="hidden sm:inline-flex asa-kbtn min-h-[42px] pl-4 pr-1.5 text-sm"
             >
               <span>Konsultasi Gratis</span>
-              <span className="arr w-8 h-8 rounded-full bg-white/20 dark:bg-black/15 inline-flex items-center justify-center">
+              <span className="k-arr w-8 h-8">
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </span>
             </button>
@@ -703,7 +716,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               type="button"
               aria-label="Buka menu navigasi"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="lg:hidden min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full border border-light-border-subtle dark:border-dark-border-subtle"
+              className="lg:hidden min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full border border-[#102B5C]/15 dark:border-white/15"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
             </button>
@@ -711,7 +724,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         </div>
 
         {mobileMenuOpen && (
-          <div className="lg:hidden mt-2 max-w-7xl mx-auto rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-4 shadow-xl space-y-2">
+          <div className="lg:hidden mt-2 max-w-7xl mx-auto rounded-card border border-[#102B5C]/15 dark:border-white/15 bg-[#FFFCF6] dark:bg-[#151D2B] p-4 shadow-xl space-y-2">
             {['#pilar:Layanan', '#portofolio:Portofolio', '#paket:Paket', '#alur:Alur Kerja', '#faq:FAQ', '#kontak:Kontak'].map((entry) => {
               const [href, label] = entry.split(':');
               return (
@@ -719,7 +732,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                   key={href}
                   href={href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-light-interactive dark:hover:bg-dark-interactive"
+                  className="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-[#102B5C]/10 dark:hover:bg-white/10"
                 >
                   {label}
                 </a>
@@ -731,7 +744,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 setMobileMenuOpen(false);
                 onNavigate('/app/login');
               }}
-              className="w-full min-h-[42px] mt-2 rounded-full border border-light-border-subtle dark:border-dark-border-subtle text-sm font-semibold"
+              className="w-full min-h-[42px] mt-2 rounded-full border border-[#102B5C]/20 dark:border-white/15 text-sm font-semibold"
             >
               Masuk Portal Tim
             </button>
@@ -739,173 +752,212 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         )}
       </header>
 
-      <main className="px-3 sm:px-6 space-y-12 sm:space-y-20 py-6 sm:py-10">
-        {/* 2. Framed 30px Hero (Attention) + Spotlight UNUSA KindDaycare */}
+      <main className="px-3 sm:px-6 space-y-12 sm:space-y-20 py-5 sm:py-8">
+        {/* 2. Kelana Full-Bleed Dark Cobalt Hero Frame (.asa-hero-frame) + Crosshair Marks + Floating Cream Spotlight Card */}
         <section id="hero" className="max-w-7xl mx-auto">
-          <div className="asa-ambient-mesh asa-grain-surface asa-warm-shadow rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
-            <div className="lg:col-span-7 space-y-6">
-              <p className="text-xs font-mono font-semibold uppercase tracking-[0.12em] text-light-primary dark:text-dark-primary">
-                Partner Kreatif UMKM &amp; Institusi · @asamediaa.id
-              </p>
+          <div className="asa-hero-frame shadow-2xl p-6 sm:p-10 lg:p-14">
+            <img
+              src="/media/portfolio/unusa-kinddaycare.jpg"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity scale-105 pointer-events-none"
+            />
+            <div className="asa-hero-shade" aria-hidden="true" />
+            <div className="asa-hero-grain" aria-hidden="true" />
 
-              <h1 className="text-[42px] sm:text-6xl lg:text-[76px] font-bold leading-[0.98] tracking-[-0.05em] dot">
-                tumbuh rapi di era digital
-              </h1>
-
-              <p className="text-sm sm:text-base font-medium text-light-text-primary dark:text-dark-text-primary">
-                Fokus kami membantu UMKM di bidang{' '}
-                <TypewriterPhrase
-                  phrases={['Brand Identity', 'Konten Sosmed', 'Video Reels', 'WebApp GASLY']}
-                  className="font-bold text-light-primary dark:text-dark-primary"
-                />
-              </p>
-
-              <p className="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary max-w-xl leading-relaxed">
-                Produk dan layananmu sudah bagus, saatnya tampilan digitalmu ikut bercerita. Kami membantu UMKM merapikan identitas brand, konten media sosial, video, hingga website dan WebApp tanpa membuatmu kewalahan.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    triggerCtaPreset({
-                      sourceLabel: 'Hero Utama · Mulai Cerita Bisnismu',
-                      pillar: 'BUNDLING',
-                      greetingLine: 'Halo Asa Media Digital, saya baru melihat halaman utama dan ingin mulai mendiskusikan tampilan digital usaha kami.',
-                      noteSeed: 'Ingin merapikan identitas brand, konten media sosial, video, atau website/WebApp secara bertahap sesuai skala usaha.'
-                    })
-                  }
-                  className="btn-asa asa-btn-tactile inline-flex items-center gap-2.5 min-h-[48px] pl-6 pr-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold"
-                >
-                  <span>Mulai Cerita Bisnismu</span>
-                  <span className="arr w-9 h-9 rounded-full bg-white/20 dark:bg-black/15 inline-flex items-center justify-center">
-                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                </button>
-                <a
-                  href="#portofolio"
-                  className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full border border-light-border-subtle dark:border-dark-border-subtle hover:bg-light-interactive dark:hover:bg-dark-interactive text-sm font-semibold"
-                >
-                  <span>Lihat Karya</span>
-                  <ArrowRight className="w-4 h-4" />
-                </a>
-              </div>
-            </div>
-
-            {/* Floating Spotlight Card (.person style) */}
-            <div className="lg:col-span-5">
-              <div className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base p-4 space-y-3.5 shadow-sm">
-                <div ref={heroMediaBoxRef} className="relative aspect-[16/10] rounded-xl overflow-hidden bg-light-panel-dark">
-                  {heroMediaMode === 'VIDEO' && !featuredCase?.file_id ? (
-                    <video
-                      ref={heroVideoRef}
-                      src="/media/asa-showreel-preview.mp4"
-                      poster="/media/portfolio/unusa-kinddaycare.jpg"
-                      width={900}
-                      height={563}
-                      muted
-                      loop
-                      playsInline
-                      autoPlay
-                      preload="metadata"
-                      aria-label="Cuplikan visual studio Asa Media Digital"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <img
-                      src={
-                        featuredCase?.file_id
-                          ? driveImageUrl(featuredCase.file_id, 900)
-                          : '/media/portfolio/unusa-kinddaycare.jpg'
-                      }
-                      onError={(e) => {
-                        const img = e.currentTarget;
-                        if (featuredCase?.file_id && !img.dataset.triedFallback) {
-                          img.dataset.triedFallback = '1';
-                          img.src = driveImageFallbackUrl(featuredCase.file_id, 900);
-                        } else {
-                          img.src = SVG_FALLBACK_IMAGE;
-                        }
-                      }}
-                      alt="Studi Kasus UNUSA KindDaycare oleh Asa Media Digital"
-                      width={900}
-                      height={563}
-                      fetchPriority="high"
-                      decoding="async"
-                      className="w-full h-full object-cover"
-                    />
-                  )}
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-panel-dark/95 text-white">
-                    {heroMediaMode === 'VIDEO' && !featuredCase?.file_id
-                      ? 'Showreel Preview · Siap Ganti Video Asli'
-                      : 'Studi Kasus Nyata · UNUSA KindDaycare'}
-                  </span>
-                  {!featuredCase?.file_id && (
-                    <div className="absolute bottom-3 right-3 flex items-center gap-1.5">
-                      {heroMediaMode === 'VIDEO' && (
-                        <button
-                          type="button"
-                          aria-label={heroVideoPlaying ? 'Jeda video showreel' : 'Putar video showreel'}
-                          onClick={() => setHeroVideoPlaying((v) => !v)}
-                          className="min-w-[34px] min-h-[34px] rounded-full bg-light-panel-dark/90 text-white inline-flex items-center justify-center hover:bg-light-primary transition-colors"
-                        >
-                          {heroVideoPlaying ? (
-                            <Pause className="w-3.5 h-3.5" aria-hidden="true" />
-                          ) : (
-                            <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                          )}
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setHeroMediaMode((m) => (m === 'VIDEO' ? 'PHOTO' : 'VIDEO'))}
-                        className="min-h-[34px] px-3 rounded-full bg-light-panel-dark/90 text-white text-[11px] font-semibold hover:bg-light-primary transition-colors"
-                      >
-                        {heroMediaMode === 'VIDEO' ? 'Lihat Foto' : 'Putar Showreel'}
-                      </button>
-                    </div>
-                  )}
+            <div className="relative z-10 flex flex-col justify-between gap-8 lg:gap-10">
+              {/* Top Brand Row & Eyebrow */}
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/15 pb-5">
+                <div>
+                  <p className="inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#D7F25C]">
+                    <span className="w-2 h-2 rounded-full bg-[#D7F25C]" aria-hidden="true" />
+                    <span>Partner Kreatif UMKM &amp; Institusi · @asamediaa.id</span>
+                  </p>
+                  <p className="text-[44px] sm:text-7xl lg:text-[92px] font-bold leading-[0.88] tracking-[-0.055em] text-[#F5F2EA] mt-2 select-none">
+                    asa media<span className="text-[#D7F25C]">.</span>
+                  </p>
                 </div>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-mono text-light-primary dark:text-dark-primary font-semibold">
-                      UNUSA KindDaycare, Moms &amp; Baby Spa
-                    </p>
-                    <h2 className="text-base font-semibold mt-0.5">
-                      Logo + Filosofi, Stationery &amp; Feed Instagram
-                    </h2>
-                  </div>
-                  {(
+                <div className="flex flex-wrap gap-2 text-[11px] font-mono text-[#F5F2EA]/80">
+                  <span className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15">Sidoarjo &amp; Surabaya</span>
+                  <span className="px-3 py-1.5 rounded-full bg-[#D7F25C]/15 border border-[#D7F25C]/40 text-[#D7F25C] font-semibold">
+                    Empowering Digital Growth
+                  </span>
+                </div>
+              </div>
+
+              {/* Kelana Crosshair Registration Marks */}
+              <div className="asa-hero-marks" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+              </div>
+
+              {/* Hero Bottom Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+                <div className="lg:col-span-7 space-y-5">
+                  <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-bold leading-[1.04] tracking-[-0.04em] text-[#F5F2EA]">
+                    Tumbuh rapi di era digital tanpa membuatmu kewalahan<span className="text-[#D7F25C]">.</span>
+                  </h1>
+
+                  <p className="text-sm sm:text-base font-medium text-[#F5F2EA]/90">
+                    Fokus kami membantu UMKM di bidang{' '}
+                    <TypewriterPhrase
+                      phrases={['Brand Identity', 'Konten Sosmed', 'Video Reels', 'WebApp GASLY']}
+                      className="font-bold text-[#D7F25C]"
+                    />
+                  </p>
+
+                  <p className="text-sm sm:text-base text-[#E2E8F0]/85 max-w-xl leading-relaxed">
+                    Produk dan layananmu sudah bagus, saatnya tampilan digitalmu ikut bercerita. Kami membantu UMKM merapikan identitas brand, konten media sosial, video, hingga website dan WebApp dalam satu alur kerja yang tenang.
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
                     <button
                       type="button"
-                      onClick={() => setSelectedPortfolio(featuredCase || VERIFIED_CLIENT_CASES[0])}
-                      aria-label="Lihat detail UNUSA KindDaycare"
-                      className="min-w-[40px] min-h-[40px] rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle inline-flex items-center justify-center hover:bg-light-interactive dark:hover:bg-dark-interactive shrink-0"
+                      onClick={() =>
+                        triggerCtaPreset({
+                          sourceLabel: 'Hero Utama · Mulai Cerita Bisnismu',
+                          pillar: 'BUNDLING',
+                          greetingLine: 'Halo Asa Media Digital, saya baru melihat halaman utama dan ingin mulai mendiskusikan tampilan digital usaha kami.',
+                          noteSeed: 'Ingin merapikan identitas brand, konten media sosial, video, atau website/WebApp secara bertahap sesuai skala usaha.'
+                        })
+                      }
+                      className="asa-kbtn asa-kbtn--light min-h-[50px] pl-6 pr-2 text-sm"
                     >
-                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                      <span>Mulai Cerita Bisnismu</span>
+                      <span className="k-arr w-9 h-9">
+                        <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                      </span>
                     </button>
-                  )}
+                    <a
+                      href="#portofolio"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        scrollToSection('#portofolio');
+                      }}
+                      className="inline-flex items-center gap-2 min-h-[50px] px-5 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-[#F5F2EA] text-sm font-semibold transition-colors"
+                    >
+                      <span>Lihat Karya Nyata</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+
+                {/* Floating Warm Ivory Spotlight Card (.person style) */}
+                <div className="lg:col-span-5">
+                  <div className="rounded-[22px] bg-[#FFFCF6] text-[#141923] p-4 space-y-3.5 shadow-2xl border border-white/40">
+                    <div ref={heroMediaBoxRef} className="relative aspect-[16/10] rounded-xl overflow-hidden bg-[#102B5C]">
+                      {heroMediaMode === 'VIDEO' && !featuredCase?.file_id ? (
+                        <video
+                          ref={heroVideoRef}
+                          src="/media/asa-showreel-preview.mp4"
+                          poster="/media/portfolio/unusa-kinddaycare.jpg"
+                          width={900}
+                          height={563}
+                          muted
+                          loop
+                          playsInline
+                          autoPlay
+                          preload="metadata"
+                          aria-label="Cuplikan visual studio Asa Media Digital"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={
+                            featuredCase?.file_id
+                              ? driveImageUrl(featuredCase.file_id, 900)
+                              : '/media/portfolio/unusa-kinddaycare.jpg'
+                          }
+                          onError={(e) => {
+                            const img = e.currentTarget;
+                            if (featuredCase?.file_id && !img.dataset.triedFallback) {
+                              img.dataset.triedFallback = '1';
+                              img.src = driveImageFallbackUrl(featuredCase.file_id, 900);
+                            } else {
+                              img.src = SVG_FALLBACK_IMAGE;
+                            }
+                          }}
+                          alt="Studi Kasus UNUSA KindDaycare oleh Asa Media Digital"
+                          width={900}
+                          height={563}
+                          {...({ fetchpriority: 'high' } as Record<string, string>)}
+                          decoding="async"
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#102B5C]/95 text-[#D7F25C]">
+                        {heroMediaMode === 'VIDEO' && !featuredCase?.file_id
+                          ? 'Showreel Preview · Siap Ganti Video Asli'
+                          : 'Studi Kasus Nyata · UNUSA KindDaycare'}
+                      </span>
+                      {!featuredCase?.file_id && (
+                        <div className="absolute bottom-3 right-3 flex items-center gap-1.5">
+                          {heroMediaMode === 'VIDEO' && (
+                            <button
+                              type="button"
+                              aria-label={heroVideoPlaying ? 'Jeda video showreel' : 'Putar video showreel'}
+                              onClick={() => setHeroVideoPlaying((v) => !v)}
+                              className="min-w-[34px] min-h-[34px] rounded-full bg-[#102B5C]/90 text-[#F5F2EA] inline-flex items-center justify-center hover:bg-[#D7F25C] hover:text-[#141923] transition-colors"
+                            >
+                              {heroVideoPlaying ? (
+                                <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                              ) : (
+                                <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                              )}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setHeroMediaMode((m) => (m === 'VIDEO' ? 'PHOTO' : 'VIDEO'))}
+                            className="min-h-[34px] px-3 rounded-full bg-[#102B5C]/90 text-[#F5F2EA] text-[11px] font-semibold hover:bg-[#D7F25C] hover:text-[#141923] transition-colors"
+                          >
+                            {heroMediaMode === 'VIDEO' ? 'Lihat Foto' : 'Putar Showreel'}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-mono text-[#102B5C] font-bold">
+                          UNUSA KindDaycare, Moms &amp; Baby Spa
+                        </p>
+                        <h2 className="text-base font-bold text-[#141923] mt-0.5">
+                          Logo + Filosofi, Stationery &amp; Feed Instagram
+                        </h2>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedPortfolio(featuredCase || VERIFIED_CLIENT_CASES[0])}
+                        aria-label="Lihat detail UNUSA KindDaycare"
+                        className="min-w-[40px] min-h-[40px] rounded-full bg-[#102B5C] text-[#D7F25C] inline-flex items-center justify-center hover:bg-[#D7F25C] hover:text-[#141923] transition-colors shrink-0"
+                      >
+                        <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 2B. Honest Infinite Ecosystem & Client Marquee */}
+        {/* 2B. Honest Infinite Ecosystem & Client Marquee (Vivid Cobalt + Lime Ribbon) */}
         <InfiniteEcosystemMarquee />
 
-        {/* 3. Sticky 3-Folder Pillars (.folders) */}
+        {/* 3. Sticky 3-Folder Pillars (Kelana Multi-Tone: Deep Cobalt / Acid Lime / Soft Sky) */}
         <section id="pilar" className="max-w-7xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+              <p className="text-xs font-mono uppercase tracking-wider text-[#102B5C] dark:text-[#D7F25C] font-bold">
                 3 Pilar Layanan Inti
               </p>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
                 <MaskedSlideText>Tiga map kerja yang saling melengkapi</MaskedSlideText>
               </h2>
             </div>
-            <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary max-w-md">
+            <p className="text-sm text-[#4A5568] dark:text-[#CBD5E1] max-w-md">
               Pilih mulai dari satu kebutuhan dulu atau gabungkan ketiganya dalam satu alur kerja yang tenang.
             </p>
           </div>
@@ -914,6 +966,9 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             {[
               {
                 num: '01',
+                toneClass: 'tone-1',
+                isDarkPlate: true,
+                btnClass: 'asa-kbtn asa-kbtn--light',
                 tabLabel: 'Map 01 · Identitas',
                 graphicVariant: 'branding' as const,
                 icon: Palette,
@@ -925,6 +980,9 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               },
               {
                 num: '02',
+                toneClass: 'tone-2',
+                isDarkPlate: false,
+                btnClass: 'asa-kbtn',
                 tabLabel: 'Map 02 · Konten & Video',
                 graphicVariant: 'content' as const,
                 icon: Film,
@@ -936,6 +994,9 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               },
               {
                 num: '03',
+                toneClass: 'tone-3',
+                isDarkPlate: false,
+                btnClass: 'asa-kbtn',
                 tabLabel: 'Map 03 · Web & GASLY',
                 graphicVariant: 'webapp' as const,
                 icon: Code2,
@@ -954,29 +1015,35 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                   ref={(el) => {
                     folderCardRefs.current[idx] = el;
                   }}
-                  style={{ '--folder-top': `${92 + idx * 24}px`, zIndex: idx + 1 } as React.CSSProperties}
-                  className="kelana-folder-card"
+                  style={{ '--folder-top': `${88 + idx * 24}px`, zIndex: idx + 1 } as React.CSSProperties}
+                  className={`kelana-folder-card asa-kfolder ${card.toneClass}`}
                 >
-                  <div className="kelana-folder-tab bg-light-surface dark:bg-dark-surface border border-b-0 border-light-border-subtle dark:border-dark-border-subtle text-light-primary dark:text-dark-primary font-mono">
+                  <div className="asa-kfolder-tab font-mono">
                     <span>{card.tabLabel}</span>
                     {card.badge && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-sans font-semibold bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-sans font-bold bg-[#102B5C] text-[#D7F25C]">
                         {card.badge}
                       </span>
                     )}
                   </div>
-                  <div className="asa-warm-shadow rounded-b-frame rounded-tr-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                  <div className="asa-kfolder-body p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
                     <div className="lg:col-span-7 space-y-4">
                       <div className="flex items-center gap-3">
-                        <span className="w-12 h-12 rounded-2xl bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft inline-flex items-center justify-center">
-                          <Icon className="w-5 h-5" />
+                        <span
+                          className={`w-12 h-12 rounded-2xl inline-flex items-center justify-center ${
+                            card.isDarkPlate
+                              ? 'bg-[#D7F25C] text-[#141923]'
+                              : 'bg-[#102B5C] text-[#D7F25C]'
+                          }`}
+                        >
+                          <Icon className="w-5 h-5" aria-hidden="true" />
                         </span>
-                        <span className="font-mono text-xs text-light-text-secondary dark:text-dark-text-secondary">
+                        <span className="font-mono text-xs font-bold uppercase tracking-wider opacity-80">
                           PILAR {card.num}
                         </span>
                       </div>
                       <h3 className="text-2xl sm:text-3xl font-bold tracking-tight">{card.title}</h3>
-                      <p className="text-sm sm:text-base text-light-text-secondary dark:text-dark-text-secondary leading-relaxed max-w-xl">
+                      <p className="text-sm sm:text-base opacity-85 leading-relaxed max-w-xl">
                         {card.desc}
                       </p>
                       <div className="pt-1 max-w-md">
@@ -985,10 +1052,21 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                     </div>
 
                     <div className="lg:col-span-5 space-y-4">
-                      <ul className="space-y-2.5 p-4 rounded-card bg-light-base dark:bg-dark-base border border-light-border-subtle dark:border-dark-border-subtle">
+                      <ul
+                        className={`space-y-2.5 p-4 rounded-2xl border ${
+                          card.isDarkPlate
+                            ? 'bg-white/10 border-white/15'
+                            : 'bg-[#FFFCF6]/80 dark:bg-black/20 border-black/10 dark:border-white/15'
+                        }`}
+                      >
                         {card.items.map((it) => (
-                          <li key={it} className="flex items-center gap-2.5 text-sm font-medium">
-                            <Check className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true" />
+                          <li key={it} className="flex items-center gap-2.5 text-sm font-semibold">
+                            <Check
+                              className={`w-4 h-4 shrink-0 ${
+                                card.isDarkPlate ? 'text-[#D7F25C]' : 'text-[#102B5C] dark:text-[#D7F25C]'
+                              }`}
+                              aria-hidden="true"
+                            />
                             <span>{it}</span>
                           </li>
                         ))}
@@ -1003,10 +1081,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                             noteSeed: `Tertarik membahas ruang lingkup ${card.title}: ${card.items.join(', ')}.`
                           })
                         }
-                        className="btn-asa asa-btn-tactile inline-flex items-center justify-between w-full min-h-[44px] pl-5 pr-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold"
+                        className={`${card.btnClass} justify-between w-full min-h-[48px] pl-5 pr-2 text-sm`}
                       >
                         <span>Diskusikan layanan ini</span>
-                        <span className="arr w-8 h-8 rounded-full bg-white/20 dark:bg-black/15 inline-flex items-center justify-center">
+                        <span className="k-arr w-8 h-8">
                           <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                         </span>
                       </button>
@@ -1020,9 +1098,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
         {/* 4. PAS Scroll-Reveal Manifesto (.about / data-ink) */}
         <section id="tentang" ref={manifestoRef} className="max-w-5xl mx-auto py-4 sm:py-8 kelana-reveal">
-          <div className="asa-dot-grid asa-warm-shadow rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 sm:p-12 space-y-5">
-            <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
-              Kenapa Asa Media Digital Hadir
+          <div className="asa-dot-grid asa-warm-shadow rounded-frame border border-[#102B5C]/15 dark:border-white/15 bg-[#FFFCF6] dark:bg-[#151D2B] p-7 sm:p-12 space-y-5">
+            <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#102B5C] dark:text-[#D7F25C] font-bold">
+              <span className="w-2 h-2 rounded-full bg-[#102B5C] dark:bg-[#D7F25C]" aria-hidden="true" />
+              <span>Kenapa Asa Media Digital Hadir</span>
             </p>
             <p data-ink="true" className="text-2xl sm:text-4xl font-semibold leading-[1.24] tracking-tight">
               {PAS_MANIFESTO_WORDS.map((word, idx) => (
@@ -1034,18 +1113,18 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 </span>
               ))}
             </p>
-            <p className="text-base sm:text-lg text-light-text-secondary dark:text-dark-text-secondary leading-relaxed max-w-3xl">
+            <p className="text-base sm:text-lg text-[#4A5568] dark:text-[#CBD5E1] leading-relaxed max-w-3xl">
               Asa Media Digital hadir bukan untuk menambah daftar tugasmu, melainkan menjadi partner kreatif yang bekerja dengan{' '}
               <MarkerHighlight>alur jelas</MarkerHighlight>: mulai dari obrolan santai, brief terstruktur, produksi tepat waktu, hingga evaluasi yang jujur.
             </p>
           </div>
         </section>
 
-        {/* 5. Portfolio Showcase & Visual Collage (Live GAS portfolio.list + Labeled Placeholders) */}
+        {/* 5. Portfolio Showcase & Visual Collage (Live GAS portfolio.list + 4 Real Clients) */}
         <section id="portofolio" className="kelana-reveal max-w-7xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+              <p className="text-xs font-mono uppercase tracking-wider text-[#102B5C] dark:text-[#D7F25C] font-bold">
                 Portofolio &amp; Studi Kasus
               </p>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
@@ -1053,7 +1132,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary max-w-sm">
+              <p className="text-sm text-[#4A5568] dark:text-[#CBD5E1] max-w-sm">
                 Menampilkan karya nyata klien Asa Media Digital (UNUSA KindDaycare, SemerbakTea, Sekolah SDM Indonesia, dan AQLC) yang tersinkron dengan Google Sheets.
               </p>
               <button
@@ -1061,9 +1140,9 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 onClick={() => void loadPortfolio(true, true)}
                 disabled={portfolioRefreshing}
                 aria-label="Muat ulang portofolio terbaru dari database"
-                className="min-h-[40px] px-3.5 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface hover:bg-light-interactive dark:hover:bg-dark-interactive text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60 transition-colors shrink-0"
+                className="min-h-[40px] px-4 rounded-full border border-[#102B5C]/20 dark:border-white/15 bg-[#FFFCF6] dark:bg-[#151D2B] hover:bg-[#102B5C] hover:text-[#D7F25C] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60 transition-colors shrink-0"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${portfolioRefreshing ? 'animate-spin text-light-primary dark:text-dark-primary' : ''}`} aria-hidden="true" />
+                <RefreshCw className={`w-3.5 h-3.5 ${portfolioRefreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
                 <span>{portfolioRefreshing ? 'Menyegarkan...' : 'Segarkan'}</span>
               </button>
             </div>
@@ -1087,11 +1166,11 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               {[1, 2, 3].map((n) => (
                 <div
                   key={n}
-                  className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-4 space-y-3 animate-pulse"
+                  className="rounded-card border border-[#102B5C]/15 dark:border-white/15 bg-[#FFFCF6] dark:bg-[#151D2B] p-4 space-y-3 animate-pulse"
                 >
-                  <div className="aspect-[16/10] rounded-xl bg-light-interactive dark:bg-dark-interactive" />
-                  <div className="h-4 w-1/3 rounded bg-light-interactive dark:bg-dark-interactive" />
-                  <div className="h-5 w-3/4 rounded bg-light-interactive dark:bg-dark-interactive" />
+                  <div className="aspect-[16/10] rounded-xl bg-[#102B5C]/10 dark:bg-white/10" />
+                  <div className="h-4 w-1/3 rounded bg-[#102B5C]/10 dark:bg-white/10" />
+                  <div className="h-5 w-3/4 rounded bg-[#102B5C]/10 dark:bg-white/10" />
                 </div>
               ))}
             </div>
@@ -1100,10 +1179,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               {portfolioItems.map((item) => (
                 <article
                   key={item.id}
-                  className="group kelana-card-hover rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface overflow-hidden flex flex-col justify-between"
+                  className="group kelana-card-hover asa-warm-shadow rounded-card border border-[#102B5C]/15 dark:border-white/15 bg-[#FFFCF6] dark:bg-[#151D2B] overflow-hidden flex flex-col justify-between"
                 >
                   <div>
-                    <div className="relative aspect-[16/10] bg-light-panel-dark overflow-hidden">
+                    <div className="relative aspect-[16/10] bg-[#102B5C] overflow-hidden">
                       <img
                         src={
                           item.file_id
@@ -1126,16 +1205,16 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                         decoding="async"
                         className="w-full h-full object-cover kelana-media-zoom"
                       />
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-surface/90 text-light-text-primary">
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#102B5C]/95 text-[#D7F25C]">
                         {SERVICE_PILLAR_LABELS[item.category] || item.category}
                       </span>
                     </div>
                     <div className="p-5 space-y-2">
-                      <p className="text-xs font-mono font-semibold text-light-primary dark:text-dark-primary">
+                      <p className="text-xs font-mono font-bold text-[#102B5C] dark:text-[#D7F25C]">
                         {item.client_name}
                       </p>
                       <h3 className="text-lg font-bold leading-snug">{item.title}</h3>
-                      <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary line-clamp-3">
+                      <p className="text-sm text-[#4A5568] dark:text-[#CBD5E1] line-clamp-3">
                         {item.summary}
                       </p>
                     </div>
@@ -1144,10 +1223,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                     <button
                       type="button"
                       onClick={() => setSelectedPortfolio(item)}
-                      className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-semibold text-light-primary dark:text-dark-primary hover:underline"
+                      className="asa-icon-react inline-flex items-center gap-1.5 min-h-[40px] text-sm font-bold text-[#102B5C] dark:text-[#D7F25C] hover:underline"
                     >
                       <span>Lihat Detail Studi Kasus</span>
-                      <ArrowUpRight className="w-4 h-4" />
+                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 </article>
@@ -1160,10 +1239,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 <article
                   key={vc.id}
                   style={{ '--stagger-i': vIdx } as React.CSSProperties}
-                  className="asa-stagger-item asa-warm-shadow group kelana-card-hover rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface overflow-hidden flex flex-col justify-between"
+                  className="asa-stagger-item asa-warm-shadow group kelana-card-hover rounded-card border border-[#102B5C]/15 dark:border-white/15 bg-[#FFFCF6] dark:bg-[#151D2B] overflow-hidden flex flex-col justify-between"
                 >
                   <div>
-                    <div className="relative aspect-[16/10] bg-light-panel-dark overflow-hidden">
+                    <div className="relative aspect-[16/10] bg-[#102B5C] overflow-hidden">
                       {vc.localImage ? (
                         <img
                           src={vc.localImage}
@@ -1175,22 +1254,22 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                           className={`w-full h-full object-cover kelana-media-zoom ${vc.imagePosition === 'top' ? 'object-top' : 'object-center'}`}
                         />
                       ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-light-panel-dark to-[#1D3B66] text-white">
-                          <span className="font-mono text-xs uppercase tracking-[0.2em] text-dark-primary">Klien Aktif</span>
+                        <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#102B5C] to-[#0B1E42] text-[#F5F2EA]">
+                          <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#D7F25C] font-bold">Klien Aktif</span>
                           <span className="text-2xl font-bold tracking-tight mt-1">{vc.client_name}</span>
-                          <span className="text-[11px] text-slate-300 mt-1">Aset Visual Segera Diunggah</span>
+                          <span className="text-[11px] text-[#CBE0F5] mt-1">Media Konten Promosi &amp; Setup Sosmed</span>
                         </div>
                       )}
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-light-surface/95 text-light-text-primary">
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#102B5C]/95 text-[#D7F25C]">
                         {SERVICE_PILLAR_LABELS[vc.category] || vc.category}
                       </span>
                     </div>
                     <div className="p-5 space-y-2">
-                      <p className="text-xs font-mono font-semibold text-light-primary dark:text-dark-primary">
+                      <p className="text-xs font-mono font-bold text-[#102B5C] dark:text-[#D7F25C]">
                         {vc.client_name}
                       </p>
                       <h3 className="text-lg font-bold leading-snug">{vc.title}</h3>
-                      <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary line-clamp-3">
+                      <p className="text-sm text-[#4A5568] dark:text-[#CBD5E1] line-clamp-3">
                         {vc.summary}
                       </p>
                     </div>
@@ -1199,7 +1278,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                     <button
                       type="button"
                       onClick={() => setSelectedPortfolio(vc)}
-                      className="asa-icon-react inline-flex items-center gap-1.5 min-h-[40px] text-sm font-semibold text-light-primary dark:text-dark-primary hover:underline"
+                      className="asa-icon-react inline-flex items-center gap-1.5 min-h-[40px] text-sm font-bold text-[#102B5C] dark:text-[#D7F25C] hover:underline"
                     >
                       <span>Lihat Detail Studi Kasus</span>
                       <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -1211,24 +1290,25 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
           )}
         </section>
 
-        {/* 6. Dark Navy Panel Services Accordion (.services) */}
+        {/* 6. Deep Cobalt Panel Services Accordion (.services) */}
         <section className="max-w-7xl mx-auto">
-          <div className="dark-panel asa-grain-surface asa-warm-shadow rounded-frame bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark p-6 sm:p-10 lg:p-14 space-y-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="relative overflow-hidden rounded-frame bg-gradient-to-br from-[#102B5C] via-[#13336D] to-[#0B1E42] text-[#F5F2EA] p-6 sm:p-10 lg:p-14 shadow-2xl space-y-8">
+            <div className="asa-hero-grain" aria-hidden="true" />
+            <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-mono uppercase tracking-wider text-dark-primary font-semibold">
+                <p className="text-xs font-mono uppercase tracking-wider text-[#D7F25C] font-bold">
                   Detail Ruang Lingkup Jasa
                 </p>
-                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
-                  Semua layanan inti dalam satu tempat
+                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1">
+                  Semua layanan inti dalam satu tempat<span className="text-[#D7F25C]">.</span>
                 </h2>
               </div>
-              <p className="text-sm text-slate-300 max-w-md">
+              <p className="text-sm text-[#CBE0F5] max-w-md">
                 Klik tiap layanan untuk melihat ruang lingkupnya dan langsung jadwalkan diskusi tanpa komitmen awal.
               </p>
             </div>
 
-            <div className="divide-y divide-white/10 border-t border-b border-white/10">
+            <div className="relative z-10 divide-y divide-white/15 border-t border-b border-white/15">
               {SERVICE_ACCORDION.map((srv) => {
                 const isOpen = openServiceId === srv.id;
                 return (
@@ -1240,16 +1320,18 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                       className="w-full min-h-[48px] flex items-center justify-between gap-4 text-left"
                     >
                       <div className="flex items-center gap-4">
-                        <span className={`font-mono text-xs font-bold transition-colors ${isOpen ? 'text-[#C8F135]' : 'text-dark-primary'}`}>{srv.code}</span>
+                        <span className={`font-mono text-xs font-bold px-2 py-0.5 rounded-full transition-colors ${isOpen ? 'bg-[#D7F25C] text-[#141923]' : 'bg-white/10 text-[#CBE0F5]'}`}>
+                          {srv.code}
+                        </span>
                         <span className="text-lg sm:text-xl font-semibold">{srv.title}</span>
                       </div>
-                      <ChevronDown data-open={isOpen ? 'true' : 'false'} className="kelana-accordion-chevron w-5 h-5 text-dark-primary shrink-0" />
+                      <ChevronDown data-open={isOpen ? 'true' : 'false'} className="kelana-accordion-chevron w-5 h-5 text-[#D7F25C] shrink-0" />
                     </button>
                     <div className="kelana-accordion-body" data-open={isOpen ? 'true' : 'false'}>
                       <div className="kelana-accordion-inner">
                         <div className="pt-3 pb-1 pl-9 pr-2 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                           <div className="max-w-2xl">
-                            <p className="text-sm text-slate-300 leading-relaxed">{srv.summary}</p>
+                            <p className="text-sm text-[#E2E8F0] leading-relaxed">{srv.summary}</p>
                             <ServiceScopeMiniCard serviceId={srv.id} />
                           </div>
                           <button
@@ -1262,10 +1344,12 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                                 noteSeed: `Fokus kebutuhan pada ${srv.title} (${srv.summary})`
                               })
                             }
-                            className="btn-asa asa-btn-tactile min-h-[40px] px-4 rounded-full bg-dark-primary text-dark-on-primary text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
+                            className="asa-kbtn asa-kbtn--lime min-h-[42px] pl-4 pr-1.5 text-xs shrink-0"
                           >
                             <span>Diskusikan Layanan Ini</span>
-                            <ArrowUpRight className="w-3.5 h-3.5 arr" aria-hidden="true" />
+                            <span className="k-arr w-7 h-7">
+                              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                            </span>
                           </button>
                         </div>
                       </div>
@@ -1277,11 +1361,11 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
           </div>
         </section>
 
-        {/* 7. Section Pricing / Estimasi Paket (2 Mode Toggle) */}
+        {/* 7. Section Pricing / Estimasi Paket (Kelana .asa-plan-main + Popout Concave Tab) */}
         <section id="paket" className="kelana-reveal max-w-7xl mx-auto space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div>
-              <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+              <p className="text-xs font-mono uppercase tracking-wider text-[#102B5C] dark:text-[#D7F25C] font-bold">
                 Transparansi Estimasi Biaya
               </p>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
@@ -1292,7 +1376,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             <div
               role="tablist"
               aria-label="Mode paket layanan"
-              className="inline-flex flex-wrap p-1.5 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface self-start gap-1"
+              className="inline-flex flex-wrap p-1.5 rounded-full border border-[#102B5C]/20 dark:border-white/15 bg-[#FFFCF6] dark:bg-[#151D2B] self-start gap-1 shadow-sm"
             >
               {(
                 [
@@ -1307,10 +1391,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                   role="tab"
                   aria-selected={billingMode === tab.id}
                   onClick={() => setBillingMode(tab.id)}
-                  className={`min-h-[40px] px-4 sm:px-5 rounded-full text-xs sm:text-sm font-semibold transition-colors ${
+                  className={`min-h-[40px] px-4 sm:px-5 rounded-full text-xs sm:text-sm font-bold transition-all ${
                     billingMode === tab.id
-                      ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                      : 'text-light-text-secondary dark:text-dark-text-secondary hover:text-light-text-primary dark:hover:text-dark-text-primary'
+                      ? 'bg-[#102B5C] text-[#D7F25C] shadow-md'
+                      : 'text-[#4A5568] dark:text-[#CBD5E1] hover:text-[#102B5C] dark:hover:text-[#F5F2EA]'
                   }`}
                 >
                   {tab.label}
@@ -1319,49 +1403,54 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             </div>
           </div>
 
-          <div key={billingMode} className="grid grid-cols-1 md:grid-cols-3 gap-5 kelana-fade-swap">
+          <div key={billingMode} className="grid grid-cols-1 md:grid-cols-3 gap-5 items-end kelana-fade-swap">
             {PRICING_PLANS[billingMode].map((plan, pIdx) => (
               <article
                 key={plan.name}
                 style={{ '--stagger-i': pIdx } as React.CSSProperties}
-                className={`asa-stagger-item kelana-card-hover rounded-frame p-6 sm:p-7 border flex flex-col justify-between gap-6 ${
+                className={`asa-stagger-item kelana-card-hover rounded-frame p-6 sm:p-7 flex flex-col justify-between gap-6 ${
                   plan.highlight
-                    ? 'asa-grain-surface bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark border-light-panel-dark dark:border-dark-primary/40 shadow-xl'
-                    : 'asa-warm-shadow bg-light-surface dark:bg-dark-surface border-light-border-subtle dark:border-dark-border-subtle'
+                    ? 'asa-plan-main shadow-2xl border border-[#1E448A]'
+                    : 'asa-warm-shadow bg-[#FFFCF6] dark:bg-[#151D2B] border border-[#102B5C]/15 dark:border-white/15'
                 }`}
               >
+                {plan.highlight && (
+                  <span className="asa-plan-tab font-mono">
+                    {plan.subtitle}
+                  </span>
+                )}
+
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`text-xs font-semibold px-3 py-1 rounded-full ${
-                        plan.highlight
-                          ? 'bg-[#C8F135] text-[#0F172A]'
-                          : 'bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft'
-                      }`}
-                    >
-                      {plan.subtitle}
-                    </span>
-                  </div>
+                  {!plan.highlight && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#CBE0F5]/70 dark:bg-[#1D3557] text-[#102B5C] dark:text-[#CBE0F5]">
+                        {plan.subtitle}
+                      </span>
+                    </div>
+                  )}
 
                   <div>
                     <h3 className="text-xl font-bold">{plan.name}</h3>
                     <div className="mt-3 flex items-baseline gap-1.5 tabular-nums">
-                      <span className="text-3xl font-bold tracking-tight">{plan.price}</span>
-                      <span className={`text-xs ${plan.highlight ? 'text-slate-300' : 'text-light-text-secondary dark:text-dark-text-secondary'}`}>
+                      <span className={`text-3xl font-bold tracking-tight ${plan.highlight ? 'text-[#D7F25C]' : 'text-[#102B5C] dark:text-[#F5F2EA]'}`}>
+                        {plan.price}
+                      </span>
+                      <span className={`text-xs ${plan.highlight ? 'text-[#CBE0F5]' : 'text-[#4A5568] dark:text-[#CBD5E1]'}`}>
                         {plan.unit}
                       </span>
                     </div>
                   </div>
 
-                  <ul className="space-y-2.5 pt-3 border-t border-current/10">
+                  <ul className="space-y-2.5 pt-3 border-t border-current/15">
                     {plan.features.map((f) => (
                       <li key={f} className="flex items-start gap-2.5 text-sm">
                         <Check
                           className={`w-4 h-4 mt-0.5 shrink-0 ${
-                            plan.highlight ? 'text-dark-primary' : 'text-light-primary dark:text-dark-primary'
+                            plan.highlight ? 'text-[#D7F25C]' : 'text-[#102B5C] dark:text-[#D7F25C]'
                           }`}
+                          aria-hidden="true"
                         />
-                        <span className={plan.highlight ? 'text-slate-200' : ''}>{f}</span>
+                        <span className={plan.highlight ? 'text-[#F5F2EA]/90' : ''}>{f}</span>
                       </li>
                     ))}
                   </ul>
@@ -1378,20 +1467,18 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                       noteSeed: `Mohon bantu diskusi penyesuaian ruang lingkup untuk ${plan.name} (${plan.price} ${plan.unit}).`
                     })
                   }
-                  className={`btn-asa asa-btn-tactile asa-icon-react w-full min-h-[46px] px-5 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 ${
-                    plan.highlight
-                      ? 'bg-dark-primary text-dark-on-primary'
-                      : 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                  }`}
+                  className={`${plan.highlight ? 'asa-kbtn asa-kbtn--lime' : 'asa-kbtn'} w-full min-h-[48px] pl-5 pr-2 justify-between text-sm`}
                 >
                   <span>Pilih &amp; Konsultasikan</span>
-                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  <span className="k-arr w-8 h-8">
+                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  </span>
                 </button>
               </article>
             ))}
           </div>
 
-          <p className="text-xs text-center text-light-text-secondary dark:text-dark-text-secondary">
+          <p className="text-xs text-center text-[#4A5568] dark:text-[#CBD5E1]">
             Catatan Transparansi: Seluruh nominal di atas adalah estimasi awal yang{' '}
             <RiseSquiggleText>fleksibel</RiseSquiggleText>{' '}
             dan dapat disesuaikan dengan kebutuhan serta skala UMKM saat konsultasi gratis.
@@ -1401,7 +1488,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         {/* 8. 4-Step Process Timeline (.steps) */}
         <section id="alur" className="kelana-reveal max-w-7xl mx-auto space-y-6">
           <div>
-            <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+            <p className="text-xs font-mono uppercase tracking-wider text-[#102B5C] dark:text-[#D7F25C] font-bold">
               Cara Kami Bekerja
             </p>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
@@ -1421,16 +1508,18 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               <div
                 key={s.no}
                 style={{ '--stagger-i': sIdx } as React.CSSProperties}
-                className="asa-stagger-item asa-warm-shadow kelana-card-hover rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 space-y-3"
+                className="asa-stagger-item asa-warm-shadow kelana-card-hover rounded-card border border-[#102B5C]/15 dark:border-white/15 bg-[#FFFCF6] dark:bg-[#151D2B] p-6 space-y-3"
               >
-                <span className="font-mono text-sm font-bold text-light-primary dark:text-dark-primary">{s.no}</span>
+                <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-[#102B5C] text-[#D7F25C] font-mono text-xs font-bold">
+                  {s.no}
+                </span>
                 <h3 className="text-lg font-bold">{s.title}</h3>
-                <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary leading-relaxed">{s.desc}</p>
+                <p className="text-sm text-[#4A5568] dark:text-[#CBD5E1] leading-relaxed">{s.desc}</p>
               </div>
             ))}
           </div>
 
-          {/* Factual Asa Media Process Counter Strip (Zero Fake Metrics) */}
+          {/* Factual Asa Media Process Counter Strip (Deep Cobalt + Acid Lime Counters) */}
           <div className="grid grid-cols-3 gap-3 sm:gap-4 pt-2">
             {[
               { target: 3, suffix: ' Pilar', label: 'Branding, Konten & WebApp' },
@@ -1440,12 +1529,12 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               <div
                 key={stat.label}
                 style={{ '--stagger-i': idx } as React.CSSProperties}
-                className="asa-stagger-item rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-4 sm:p-5 text-center"
+                className="asa-stagger-item rounded-card bg-[#102B5C] text-[#F5F2EA] border border-[#1E448A]/50 p-4 sm:p-5 text-center shadow-lg"
               >
-                <p className="text-2xl sm:text-3xl font-bold tracking-tight text-light-primary dark:text-dark-primary">
+                <p className="text-2xl sm:text-3xl font-bold tracking-tight text-[#D7F25C]">
                   <CountUpNumber target={stat.target} suffix={stat.suffix} />
                 </p>
-                <p className="text-[11px] sm:text-xs text-light-text-secondary dark:text-dark-text-secondary mt-1">
+                <p className="text-[11px] sm:text-xs text-[#CBE0F5] mt-1">
                   {stat.label}
                 </p>
               </div>
@@ -1457,14 +1546,14 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         <section id="nilai" className="kelana-reveal max-w-7xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+              <p className="text-xs font-mono uppercase tracking-wider text-[#102B5C] dark:text-[#D7F25C] font-bold">
                 Empowering Digital Growth · Creating Kindness Forever
               </p>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1 dot">
                 <MaskedSlideText>Tiga nilai inti di balik setiap karya</MaskedSlideText>
               </h2>
             </div>
-            <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary max-w-md">
+            <p className="text-sm text-[#4A5568] dark:text-[#CBD5E1] max-w-md">
               Menggabungkan inovasi digital dan strategi pemasaran konvensional yang berpihak pada pertumbuhan UMKM.
             </p>
           </div>
@@ -1473,18 +1562,21 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             {[
               {
                 code: 'A',
+                badgeStyle: 'bg-[#102B5C] text-[#D7F25C]',
                 title: 'Agile',
                 subtitle: 'Kelincahan dalam berpikir dan bertindak',
                 traits: ['Kecepatan (Fast)', 'Kesesuaian (Adaptif)', 'Keluwesan (Fleksibel)']
               },
               {
                 code: 'S',
+                badgeStyle: 'bg-[#D7F25C] text-[#141923]',
                 title: 'Synergy',
                 subtitle: 'Keseimbangan harmonis untuk hasil optimal',
                 traits: ['Kepercayaan (Trust)', 'Keterbukaan (Transparansi)', 'Keterpaduan (Kohesif)']
               },
               {
                 code: 'A',
+                badgeStyle: 'bg-[#CBE0F5] text-[#102B5C]',
                 title: 'Achieve',
                 subtitle: 'Stamina tinggi dalam meraih prestasi bersama klien',
                 traits: ['Kegairahan (Antusias)', 'Ketahanan (Resilience)', 'Konsisten (Istiqomah)']
@@ -1493,21 +1585,21 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               <div
                 key={val.title}
                 style={{ '--stagger-i': idx } as React.CSSProperties}
-                className="asa-stagger-item asa-dot-grid asa-warm-shadow kelana-card-hover rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 space-y-4"
+                className="asa-stagger-item asa-dot-grid asa-warm-shadow kelana-card-hover rounded-card border border-[#102B5C]/15 dark:border-white/15 bg-[#FFFCF6] dark:bg-[#151D2B] p-6 space-y-4"
               >
                 <div className="flex items-center gap-3">
-                  <span className="w-11 h-11 rounded-2xl bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft font-mono text-lg font-bold inline-flex items-center justify-center">
+                  <span className={`w-12 h-12 rounded-2xl font-mono text-lg font-bold inline-flex items-center justify-center shadow-sm ${val.badgeStyle}`}>
                     {val.code}
                   </span>
                   <div>
                     <h3 className="text-xl font-bold tracking-tight">{val.title}</h3>
-                    <p className="text-xs text-light-text-secondary dark:text-dark-text-secondary">{val.subtitle}</p>
+                    <p className="text-xs text-[#4A5568] dark:text-[#CBD5E1]">{val.subtitle}</p>
                   </div>
                 </div>
-                <ul className="space-y-2 pt-3 border-t border-light-border-subtle dark:border-dark-border-subtle">
+                <ul className="space-y-2 pt-3 border-t border-[#102B5C]/10 dark:border-white/10">
                   {val.traits.map((tr) => (
                     <li key={tr} className="flex items-center gap-2 text-sm font-medium">
-                      <Check className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true" />
+                      <Check className="w-4 h-4 text-[#102B5C] dark:text-[#D7F25C] shrink-0" aria-hidden="true" />
                       <span>{tr}</span>
                     </li>
                   ))}
@@ -1519,17 +1611,17 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
         {/* 10. Cerita Klien & Wawasan UMKM (Honest Slot, Zero Fake Quotes/Stars) */}
         <section id="cerita" className="kelana-reveal max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-5 rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 flex flex-col justify-between gap-5">
+          <div className="lg:col-span-5 rounded-frame bg-gradient-to-br from-[#102B5C] to-[#0B1E42] text-[#F5F2EA] p-7 flex flex-col justify-between gap-5 shadow-xl">
             <div className="space-y-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft">
-                <Layers className="w-3.5 h-3.5" /> Sorotan Klien Pembuka
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#D7F25C] text-[#141923]">
+                <Layers className="w-3.5 h-3.5" aria-hidden="true" /> Sorotan Klien Pembuka
               </span>
               <h3 className="text-2xl font-bold">UNUSA KindDaycare</h3>
-              <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary leading-relaxed">
+              <p className="text-sm text-[#CBE0F5] leading-relaxed">
                 Cakupan nyata yang dikerjakan meliputi perancangan identitas logo &amp; filosofi, materi stationery cetak, serta sistem template konten Instagram yang hangat bagi orang tua.
               </p>
             </div>
-            <div className="rounded-xl border border-dashed border-light-border-subtle dark:border-dark-border-subtle p-4 text-xs text-light-text-secondary dark:text-dark-text-secondary">
+            <div className="rounded-xl border border-dashed border-white/25 bg-white/5 p-4 text-xs text-[#CBE0F5]/90">
               [Slot Testimoni Resmi Klien: Menunggu kutipan tertulis langsung dari pihak UNUSA KindDaycare agar 100% autentik tanpa kutipan fiktif.]
             </div>
           </div>
@@ -1542,15 +1634,15 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             ].map((art) => (
               <article
                 key={art.title}
-                className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-5 flex flex-col justify-between gap-4"
+                className="asa-warm-shadow rounded-card border border-[#102B5C]/15 dark:border-white/15 bg-[#FFFCF6] dark:bg-[#151D2B] p-5 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2.5">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#CBE0F5]/70 dark:bg-[#1D3557] text-[11px] font-mono uppercase tracking-wider text-[#102B5C] dark:text-[#D7F25C] font-bold">
                     Wawasan · {art.tag}
                   </span>
                   <h3 className="text-base font-bold leading-snug">{art.title}</h3>
                 </div>
-                <span className="text-xs text-light-text-secondary dark:text-dark-text-secondary">
+                <span className="text-xs text-[#4A5568] dark:text-[#CBD5E1]">
                   Catatan Edukasi UMKM · Asa Media
                 </span>
               </article>
@@ -1561,13 +1653,13 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         {/* 11. Sticky-Left FAQ Accordion (.faq) */}
         <section id="faq" className="kelana-reveal max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-3">
-            <p className="text-xs font-mono uppercase tracking-wider text-light-primary dark:text-dark-primary font-semibold">
+            <p className="text-xs font-mono uppercase tracking-wider text-[#102B5C] dark:text-[#D7F25C] font-bold">
               FAQ
             </p>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight dot">
               Pertanyaan yang sering ditanyakan
             </h2>
-            <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
+            <p className="text-sm text-[#4A5568] dark:text-[#CBD5E1]">
               Masih ada hal spesifik yang ingin ditanyakan? Langsung pilih topik WhatsApp di bawah.
             </p>
           </div>
@@ -1578,7 +1670,11 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               return (
                 <div
                   key={item.q}
-                  className="rounded-card border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-5 py-4"
+                  className={`rounded-card border transition-colors px-5 py-4 ${
+                    isOpen
+                      ? 'border-[#102B5C]/40 dark:border-[#D7F25C]/40 bg-[#FFFCF6] dark:bg-[#151D2B] shadow-md'
+                      : 'border-[#102B5C]/15 dark:border-white/15 bg-[#FFFCF6] dark:bg-[#151D2B]'
+                  }`}
                 >
                   <button
                     type="button"
@@ -1587,11 +1683,14 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                     className="w-full min-h-[42px] flex items-center justify-between gap-4 text-left font-semibold text-base"
                   >
                     <span>{item.q}</span>
-                    <ChevronDown data-open={isOpen ? 'true' : 'false'} className="kelana-accordion-chevron w-5 h-5 shrink-0" />
+                    <ChevronDown
+                      data-open={isOpen ? 'true' : 'false'}
+                      className="kelana-accordion-chevron w-5 h-5 text-[#102B5C] dark:text-[#D7F25C] shrink-0"
+                    />
                   </button>
                   <div className="kelana-accordion-body" data-open={isOpen ? 'true' : 'false'}>
                     <div className="kelana-accordion-inner">
-                      <p className="pt-3 text-sm text-light-text-secondary dark:text-dark-text-secondary leading-relaxed border-t border-light-border-subtle dark:border-dark-border-subtle mt-3">
+                      <p className="pt-3 text-sm text-[#4A5568] dark:text-[#CBD5E1] leading-relaxed border-t border-[#102B5C]/10 dark:border-white/10 mt-3">
                         {item.a}
                       </p>
                     </div>
@@ -1605,17 +1704,18 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         {/* 12. Contact Panel + Quick-Topic WA Chips & Consultation Form */}
         <section id="kontak" className="kelana-reveal max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Left Dark Panel with Quick-Topic WhatsApp Chips */}
-            <div className="lg:col-span-5 dark-panel asa-grain-surface asa-warm-shadow rounded-frame bg-light-panel-dark dark:bg-dark-panel-dark text-light-on-panel-dark p-7 sm:p-9 flex flex-col justify-between gap-8">
-              <div className="space-y-4">
-                <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#C8F135] font-semibold">
-                  <span className="w-2 h-2 rounded-full bg-[#C8F135]" aria-hidden="true" />
+            {/* Left Deep Cobalt Panel with Quick-Topic WhatsApp Chips */}
+            <div className="lg:col-span-5 relative overflow-hidden rounded-frame bg-gradient-to-br from-[#102B5C] via-[#13336D] to-[#0B1E42] text-[#F5F2EA] p-7 sm:p-9 shadow-2xl flex flex-col justify-between gap-8">
+              <div className="asa-hero-grain" aria-hidden="true" />
+              <div className="relative z-10 space-y-4">
+                <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#D7F25C] font-bold">
+                  <span className="w-2 h-2 rounded-full bg-[#D7F25C]" aria-hidden="true" />
                   <span>Mulai dari Obrolan Santai</span>
                 </p>
-                <h2 className="text-3xl font-bold tracking-tight dot">
-                  Ceritakan kebutuhan bisnismu sekarang
+                <h2 className="text-3xl font-bold tracking-tight">
+                  Ceritakan kebutuhan bisnismu sekarang<span className="text-[#D7F25C]">.</span>
                 </h2>
-                <p className="text-sm text-slate-300 leading-relaxed">
+                <p className="text-sm text-[#CBE0F5] leading-relaxed">
                   Belum yakin harus mulai dari mana? Klik salah satu topik di bawah untuk mengisi form otomatis dan meninjau draf pesan WhatsApp sebelum dikirim.
                 </p>
 
@@ -1632,7 +1732,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                           noteSeed: chip.note
                         })
                       }
-                      className="asa-btn-tactile min-h-[40px] px-3.5 py-2 rounded-full border border-white/15 bg-white/5 hover:bg-dark-primary hover:text-dark-on-primary text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                      className="asa-btn-tactile min-h-[40px] px-3.5 py-2 rounded-full border border-white/20 bg-white/10 hover:bg-[#D7F25C] hover:text-[#141923] hover:border-[#D7F25C] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                     >
                       <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{chip.label}</span>
@@ -1641,8 +1741,8 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 </div>
               </div>
 
-              <div className="pt-5 border-t border-white/10 space-y-2 text-xs text-slate-300">
-                <p className="font-mono text-dark-primary">WhatsApp: +62 858-6502-7189</p>
+              <div className="relative z-10 pt-5 border-t border-white/15 space-y-2 text-xs text-[#CBE0F5]">
+                <p className="font-mono text-[#D7F25C] font-bold">WhatsApp: +62 858-6502-7189</p>
                 <p>Email: asamedia.id@gmail.com</p>
                 <p>Alamat: Wage, Taman, Kab. Sidoarjo 61257</p>
                 <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -1650,7 +1750,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                     href="https://www.instagram.com/asamediaa.id"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 hover:text-white"
+                    className="inline-flex items-center gap-1.5 hover:text-[#D7F25C] transition-colors"
                   >
                     <Instagram className="w-4 h-4" aria-hidden="true" /> @asamediaa.id
                   </a>
@@ -1658,7 +1758,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                     href="https://asamedia.pages.dev"
                     target="_blank"
                     rel="noreferrer"
-                    className="font-mono hover:text-white underline underline-offset-2"
+                    className="font-mono hover:text-[#D7F25C] underline underline-offset-2 transition-colors"
                   >
                     asamedia.pages.dev
                   </a>
@@ -1667,14 +1767,14 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             </div>
 
             {/* Right Consultation Form (GAS leads.create) */}
-            <div className={`lg:col-span-7 rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 sm:p-9 transition-colors ${formHighlight ? 'asa-form-highlight' : ''}`}>
+            <div className={`lg:col-span-7 asa-warm-shadow rounded-frame border border-[#102B5C]/15 dark:border-white/15 bg-[#FFFCF6] dark:bg-[#151D2B] p-7 sm:p-9 transition-colors ${formHighlight ? 'asa-form-highlight' : ''}`}>
               {submittedOk ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-8 space-y-4">
-                  <div className="w-14 h-14 rounded-full bg-status-deal text-on-status-deal flex items-center justify-center">
-                    <Check className="w-7 h-7" />
+                  <div className="w-14 h-14 rounded-full bg-[#102B5C] text-[#D7F25C] flex items-center justify-center shadow-lg">
+                    <Check className="w-7 h-7" aria-hidden="true" />
                   </div>
                   <h3 className="text-2xl font-bold">Terima kasih, {contactName}!</h3>
-                  <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary max-w-md">
+                  <p className="text-sm text-[#4A5568] dark:text-[#CBD5E1] max-w-md">
                     Detail kebutuhan <strong>{businessName}</strong> sudah masuk ke sistem Asa Media Digital. Kamu juga bisa langsung lanjut ngobrol di WhatsApp sekarang.
                   </p>
                   <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -1682,10 +1782,12 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                       href={waContinueUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="btn-asa min-h-[46px] px-6 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold inline-flex items-center gap-2"
+                      className="asa-kbtn min-h-[48px] pl-6 pr-2 text-sm"
                     >
-                      <MessageCircle className="w-4 h-4" />
                       <span>Lanjut Chat WhatsApp</span>
+                      <span className="k-arr w-8 h-8">
+                        <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                      </span>
                     </a>
                     <button
                       type="button"
@@ -1697,7 +1799,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                         setInstagramHandle('');
                         setPainPoint('');
                       }}
-                      className="min-h-[46px] px-5 rounded-full border border-light-border-subtle dark:border-dark-border-subtle text-sm font-semibold"
+                      className="min-h-[48px] px-5 rounded-full border border-[#102B5C]/20 dark:border-white/15 text-sm font-semibold"
                     >
                       Kirim Form Lain
                     </button>
@@ -1708,7 +1810,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                   <h3 className="text-xl font-bold">Form Konsultasi Singkat</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="lead-business" className="block text-xs font-semibold mb-1.5 text-light-text-secondary dark:text-dark-text-secondary">
+                      <label htmlFor="lead-business" className="block text-xs font-semibold mb-1.5 text-[#4A5568] dark:text-[#CBD5E1]">
                         Nama Bisnis / Institusi *
                       </label>
                       <input
@@ -1718,11 +1820,11 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                         value={businessName}
                         onChange={(e) => setBusinessName(e.target.value)}
                         placeholder="Contoh: Kopi Pagi / UNUSA KindDaycare"
-                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base text-base sm:text-sm"
+                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#102B5C]/20 dark:border-white/15 bg-[#F2EDE3]/60 dark:bg-[#0D121B] text-base sm:text-sm"
                       />
                     </div>
                     <div>
-                      <label htmlFor="lead-contact" className="block text-xs font-semibold mb-1.5 text-light-text-secondary dark:text-dark-text-secondary">
+                      <label htmlFor="lead-contact" className="block text-xs font-semibold mb-1.5 text-[#4A5568] dark:text-[#CBD5E1]">
                         Nama Kamu *
                       </label>
                       <input
@@ -1732,14 +1834,14 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                         value={contactName}
                         onChange={(e) => setContactName(e.target.value)}
                         placeholder="Nama panggilan / PIC"
-                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base text-base sm:text-sm"
+                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#102B5C]/20 dark:border-white/15 bg-[#F2EDE3]/60 dark:bg-[#0D121B] text-base sm:text-sm"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="lead-wa" className="block text-xs font-semibold mb-1.5 text-light-text-secondary dark:text-dark-text-secondary">
+                      <label htmlFor="lead-wa" className="block text-xs font-semibold mb-1.5 text-[#4A5568] dark:text-[#CBD5E1]">
                         Nomor WhatsApp Aktif *
                       </label>
                       <input
@@ -1749,11 +1851,11 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                         value={whatsappNumber}
                         onChange={(e) => setWhatsappNumber(e.target.value)}
                         placeholder="08xxxxxxxxxx"
-                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base text-base sm:text-sm"
+                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#102B5C]/20 dark:border-white/15 bg-[#F2EDE3]/60 dark:bg-[#0D121B] text-base sm:text-sm"
                       />
                     </div>
                     <div>
-                      <label htmlFor="lead-ig" className="block text-xs font-semibold mb-1.5 text-light-text-secondary dark:text-dark-text-secondary">
+                      <label htmlFor="lead-ig" className="block text-xs font-semibold mb-1.5 text-[#4A5568] dark:text-[#CBD5E1]">
                         Akun Instagram (Opsional)
                       </label>
                       <input
@@ -1762,20 +1864,20 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                         value={instagramHandle}
                         onChange={(e) => setInstagramHandle(e.target.value)}
                         placeholder="@namausaha"
-                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base text-base sm:text-sm"
+                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#102B5C]/20 dark:border-white/15 bg-[#F2EDE3]/60 dark:bg-[#0D121B] text-base sm:text-sm"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="lead-service" className="block text-xs font-semibold mb-1.5 text-light-text-secondary dark:text-dark-text-secondary">
+                    <label htmlFor="lead-service" className="block text-xs font-semibold mb-1.5 text-[#4A5568] dark:text-[#CBD5E1]">
                       Layanan yang Diminati *
                     </label>
                     <select
                       id="lead-service"
                       value={serviceInterest}
                       onChange={(e) => setServiceInterest(e.target.value as ServicePillar)}
-                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base text-base sm:text-sm"
+                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#102B5C]/20 dark:border-white/15 bg-[#F2EDE3]/60 dark:bg-[#0D121B] text-base sm:text-sm"
                     >
                       {(Object.keys(SERVICE_PILLAR_LABELS) as ServicePillar[]).map((key) => (
                         <option key={key} value={key}>
@@ -1786,7 +1888,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                   </div>
 
                   <div>
-                    <label htmlFor="lead-pain" className="block text-xs font-semibold mb-1.5 text-light-text-secondary dark:text-dark-text-secondary">
+                    <label htmlFor="lead-pain" className="block text-xs font-semibold mb-1.5 text-[#4A5568] dark:text-[#CBD5E1]">
                       Ceritakan Singkat Kebutuhan atau Kendalamu *
                     </label>
                     <textarea
@@ -1796,17 +1898,19 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                       value={painPoint}
                       onChange={(e) => setPainPoint(e.target.value)}
                       placeholder="Contoh: Ingin merapikan feed Instagram dan butuh 4 video Reels per bulan..."
-                      className="w-full p-3.5 rounded-xl border border-light-border-subtle dark:border-dark-border-subtle bg-light-base dark:bg-dark-base text-base sm:text-sm"
+                      className="w-full p-3.5 rounded-xl border border-[#102B5C]/20 dark:border-white/15 bg-[#F2EDE3]/60 dark:bg-[#0D121B] text-base sm:text-sm"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="btn-asa w-full min-h-[48px] px-6 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60"
+                    className="asa-kbtn w-full min-h-[50px] pl-6 pr-2 justify-between text-sm disabled:opacity-60"
                   >
-                    {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                     <span>{submitting ? 'Mengirim...' : 'Kirim & Jadwalkan Obrolan'}</span>
+                    <span className="k-arr w-9 h-9">
+                      {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" aria-hidden="true" />}
+                    </span>
                   </button>
                 </form>
               )}
@@ -1815,33 +1919,40 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         </section>
       </main>
 
-      {/* 13. Framed Editorial Footer */}
-      <footer className="px-3 sm:px-6 pb-8 pt-6">
-        <div className="asa-ambient-mesh asa-grain-surface asa-warm-shadow max-w-7xl mx-auto rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-7 sm:p-10 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
-          <div>
-            <p className="text-4xl sm:text-6xl font-bold tracking-tight dot">
-              <LetterWaveText text="asa media" />
-            </p>
-            <p className="text-xs text-light-text-secondary dark:text-dark-text-secondary mt-2">
-              Asa Media Digital · Empowering Digital Growth · Wage, Taman, Sidoarjo 61257
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
-            <a href="https://asamedia.pages.dev" target="_blank" rel="noreferrer" className="font-mono hover:underline">
-              asamedia.pages.dev
-            </a>
-            <a href="mailto:asamedia.id@gmail.com" className="hover:underline">
-              asamedia.id@gmail.com
-            </a>
-            <a href="https://www.instagram.com/asamediaa.id" target="_blank" rel="noreferrer" className="hover:underline">
-              @asamediaa.id
-            </a>
-            <a href={`https://wa.me/${WHATSAPP_ADMIN}`} target="_blank" rel="noreferrer" className="hover:underline">
-              WhatsApp
-            </a>
-            <button type="button" onClick={() => onNavigate('/app/login')} className="text-light-primary dark:text-dark-primary hover:underline">
-              Login Tim
-            </button>
+      {/* 13. Kelana Dashed Crosshatch Editorial Footer (.asa-footer-hatch) */}
+      <footer className="asa-footer-hatch mt-10 px-3 sm:px-6 pt-10 pb-10">
+        <div className="max-w-7xl mx-auto space-y-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
+            <div>
+              <p className="text-5xl sm:text-7xl lg:text-[96px] font-bold leading-[0.9] tracking-[-0.055em] text-[#102B5C] dark:text-[#F5F2EA]">
+                <LetterWaveText text="asa media" />
+                <span className="text-[#1D63B8] dark:text-[#D7F25C]">.</span>
+              </p>
+              <p className="text-xs sm:text-sm text-[#4A5568] dark:text-[#CBD5E1] mt-3">
+                Asa Media Digital · Empowering Digital Growth · Wage, Taman, Kab. Sidoarjo 61257
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-4 text-xs font-bold">
+              <a href="https://asamedia.pages.dev" target="_blank" rel="noreferrer" className="font-mono hover:underline">
+                asamedia.pages.dev
+              </a>
+              <a href="mailto:asamedia.id@gmail.com" className="hover:underline">
+                asamedia.id@gmail.com
+              </a>
+              <a href="https://www.instagram.com/asamediaa.id" target="_blank" rel="noreferrer" className="hover:underline">
+                @asamediaa.id
+              </a>
+              <a href={`https://wa.me/${WHATSAPP_ADMIN}`} target="_blank" rel="noreferrer" className="hover:underline">
+                WhatsApp
+              </a>
+              <button
+                type="button"
+                onClick={() => onNavigate('/app/login')}
+                className="px-3.5 py-1.5 rounded-full bg-[#102B5C] text-[#D7F25C] hover:bg-[#D7F25C] hover:text-[#141923] transition-colors"
+              >
+                Login Tim
+              </button>
+            </div>
           </div>
         </div>
       </footer>
@@ -1856,10 +1967,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             if (e.target === e.currentTarget) setSelectedPortfolio(null);
           }}
         >
-          <div data-lenis-prevent className="asa-modal-panel w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-frame border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-6 sm:p-8 space-y-5 shadow-2xl">
+          <div data-lenis-prevent className="asa-modal-panel w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-frame border border-[#102B5C]/20 dark:border-white/15 bg-[#FFFCF6] dark:bg-[#151D2B] p-6 sm:p-8 space-y-5 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-mono font-semibold text-light-primary dark:text-dark-primary">
+                <p className="text-xs font-mono font-bold text-[#102B5C] dark:text-[#D7F25C]">
                   {selectedPortfolio.client_name} · {SERVICE_PILLAR_LABELS[selectedPortfolio.category]}
                 </p>
                 <h3 className="text-2xl font-bold mt-1">{selectedPortfolio.title}</h3>
@@ -1868,14 +1979,14 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                 type="button"
                 aria-label="Tutup detail studi kasus"
                 onClick={() => setSelectedPortfolio(null)}
-                className="min-w-[40px] min-h-[40px] rounded-full inline-flex items-center justify-center hover:bg-light-interactive dark:hover:bg-dark-interactive"
+                className="min-w-[40px] min-h-[40px] rounded-full inline-flex items-center justify-center hover:bg-[#102B5C]/10 dark:hover:bg-white/10"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
             <div className="space-y-2.5">
-              <div className="asa-dot-grid aspect-[16/10] rounded-xl overflow-hidden bg-light-panel-dark border border-light-border-subtle dark:border-dark-border-subtle">
+              <div className="asa-dot-grid aspect-[16/10] rounded-xl overflow-hidden bg-[#102B5C] border border-[#102B5C]/15 dark:border-white/15">
                 <img
                   src={
                     selectedPortfolio.file_id
@@ -1902,10 +2013,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                       key={g.label}
                       type="button"
                       onClick={() => setModalGalleryIdx(gIdx)}
-                      className={`min-h-[34px] px-3 rounded-full text-xs font-semibold transition-colors ${
+                      className={`min-h-[34px] px-3 rounded-full text-xs font-bold transition-colors ${
                         modalGalleryIdx === gIdx
-                          ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                          : 'bg-light-base dark:bg-dark-base border border-light-border-subtle dark:border-dark-border-subtle hover:bg-light-interactive dark:hover:bg-dark-interactive'
+                          ? 'bg-[#102B5C] text-[#D7F25C]'
+                          : 'bg-[#F2EDE3] dark:bg-[#0D121B] border border-[#102B5C]/15 dark:border-white/15 hover:bg-[#102B5C]/10'
                       }`}
                     >
                       {g.label}
@@ -1916,14 +2027,14 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-              <div className="rounded-xl bg-light-base dark:bg-dark-base p-4 space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-light-text-secondary dark:text-dark-text-secondary">
+              <div className="rounded-xl bg-[#F2EDE3]/70 dark:bg-[#0D121B] p-4 space-y-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#102B5C] dark:text-[#D7F25C]">
                   Tantangan
                 </p>
                 <p>{selectedPortfolio.challenge || selectedPortfolio.summary}</p>
               </div>
-              <div className="rounded-xl bg-light-base dark:bg-dark-base p-4 space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-light-text-secondary dark:text-dark-text-secondary">
+              <div className="rounded-xl bg-[#F2EDE3]/70 dark:bg-[#0D121B] p-4 space-y-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#102B5C] dark:text-[#D7F25C]">
                   Solusi Asa Media
                 </p>
                 <p>{selectedPortfolio.solution || '-'}</p>
@@ -1932,7 +2043,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
             {selectedPortfolio.deliverables && (
               <div className="text-sm">
-                <p className="text-xs font-semibold uppercase tracking-wider text-light-text-secondary dark:text-dark-text-secondary mb-1.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#102B5C] dark:text-[#D7F25C] mb-1.5">
                   Deliverables
                 </p>
                 <p>{selectedPortfolio.deliverables}</p>
@@ -1955,10 +2066,12 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
                     noteSeed: `Tertarik dengan pendekatan visual dan hasil kerja seperti "${title}" untuk usaha kami.`
                   });
                 }}
-                className="btn-asa asa-btn-tactile min-h-[44px] px-5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-sm font-semibold inline-flex items-center gap-2"
+                className="asa-kbtn min-h-[46px] pl-5 pr-2 text-sm"
               >
                 <span>Diskusikan Proyek Serupa</span>
-                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                <span className="k-arr w-8 h-8">
+                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                </span>
               </button>
             </div>
           </div>
